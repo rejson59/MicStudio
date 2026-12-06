@@ -45,7 +45,9 @@ a { color: inherit; text-decoration: none; }
 .profile-group > summary::after { margin-left: 8px; color: var(--quiet); content: "+"; }
 .profile-group[open] > summary::after { content: "−"; }
 #activePresetName { min-width: 0; flex: 1; overflow: hidden; margin-left: 8px; color: var(--muted); font-size: 10px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
-.select-wrap label { display: block; margin: 0 0 6px 2px; color: var(--muted); font-size: 10px; }
+.select-wrap label, .device-route label { display: block; margin: 0 0 6px 2px; color: var(--muted); font-size: 10px; }
+.device-route { display: grid; gap: 5px; margin: 0 0 12px; }
+.device-route .control-note { margin: 0; }
 select { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: #11130f; color: var(--text); font-size: 11px; }
 .btn { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; font-size: 11px; font-weight: 620; transition: background .15s, border-color .15s, color .15s, transform .15s; }
 .btn:active { transform: translateY(1px); }

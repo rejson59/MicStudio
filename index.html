@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <title>MicStudio — panel mikrofonu | FIFINE Q6</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
-<link rel="stylesheet" href="app.css?v=rgb-fullscreen-2">
+<link rel="stylesheet" href="app.css?v=device-routing-1">
 </head>
 <body class="rgb-mode">
 <div id="iframeBanner">
@@ -29,6 +29,7 @@
     <div class="select-wrap">
       <label for="deviceSelect">Źródło wejścia</label>
       <select id="deviceSelect"><option value="">Domyślny mikrofon</option></select>
+      <div class="control-note" id="inputStatus">Wejście możesz zmienić także podczas pracy.</div>
     </div>
     <div class="side-actions">
       <button class="btn btn-primary" id="startBtn">Włącz mikrofon</button>
@@ -44,8 +45,15 @@
       </div>
     </details>
     <details class="side-settings" id="device-settings">
-      <summary>Wygląd i wejście</summary>
+      <summary>Urządzenia audio</summary>
       <div class="settings-content">
+        <div class="device-route">
+          <label for="outputSelect">Wyjście odsłuchu</label>
+          <select id="outputSelect"><option value="">Domyślne wyjście systemu</option></select>
+          <button class="btn btn-secondary btn-small" id="pickOutputBtn" type="button">Wybierz urządzenie audio…</button>
+          <div class="control-note">Domyślne wyjście zachowuje najkrótszy tor odsłuchu. Wybór osobnych słuchawek lub głośników może dodać niewielkie opóźnienie.</div>
+          <div class="control-note" id="outputStatus">Odsłuch trafia do domyślnego urządzenia audio.</div>
+        </div>
         <div class="setting-help-row"><label class="chk"><input type="checkbox" id="nsCheck" checked> Odszumianie przeglądarki</label><details class="help-inline"><summary aria-label="Co robi odszumianie?">i</summary><span class="help-copy">Przeglądarka próbuje wyciszyć stały szum, np. wentylator. Może też lekko zmienić głos. Tu jest tylko włącz/wyłącz — poziom zależy od przeglądarki.</span></details></div>
         <div class="setting-help-row"><label class="chk"><input type="checkbox" id="monitorCheck" checked> Słyszę swój głos w słuchawkach</label><details class="help-inline"><summary aria-label="Co robi odsłuch?">i</summary><span class="help-copy">Włącza lub wyłącza odsłuch z MicStudio. Słuchawki zapobiegają sprzężeniu i echosłyszeniu.</span></details></div>
         <button class="btn btn-secondary btn-small" id="diagBtn">Diagnostyka mikrofonu</button>
@@ -184,6 +192,7 @@
   </div>
 </div>
 
+<audio id="monitorAudio" autoplay playsinline aria-hidden="true"></audio>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -218,7 +227,7 @@ const EQ_STYLES={
 
 /* ============ STAN ============ */
 let actx=null, nodes={}, stream=null, demoNodes=null;
-let isLive=false, bypass=false, currentPreset="discordStudio";
+let isLive=false, bypass=false, currentPreset="discordStudio", monitorUsesElement=false;
 let savedNoiseSuppression=true, lastVizFrame=0;
 let recorders=[], recChunks=[], recStart=0, recTimer=null, lastBlobs={};
 let noiseFloorDb=-70, peakHold=-99, coachTimer=0, gateTimer=null;
@@ -283,7 +292,7 @@ function bindControls(){
   bindSlider("sCompT","vCompT",v=>v+" dB",v=>{if(nodes.comp)nodes.comp.threshold.value=v;});
   bindSlider("sCompR","vCompR",v=>v.toFixed(1)+" : 1",v=>{if(nodes.comp)nodes.comp.ratio.value=v;});
   bindSlider("sLim","vLim",v=>v+" dB",v=>{if(nodes.limiter)nodes.limiter.threshold.value=v;});
-  bindSlider("sMon","vMon",v=>v+"%",v=>{if(nodes.monitorGain)nodes.monitorGain.gain.value=v/100;});
+  bindSlider("sMon","vMon",v=>v+"%",v=>{if(nodes.monitorGain)nodes.monitorGain.gain.value=$("monitorCheck").checked?v/100:0;});
   bindSlider("sAutoLevelTarget","vAutoLevelTarget",v=>v+" dB",()=>{});
   bindSlider("sDePop","vDePop",v=>v+" dB",v=>{if(nodes.dePopComp)nodes.dePopComp.threshold.value=v;});
   bindSlider("sDeEss","vDeEss",v=>v+" dB",v=>{if(nodes.deEssComp)nodes.deEssComp.threshold.value=v;});
@@ -379,6 +388,7 @@ function buildGraph(mediaStream){
   n.processedGain=actx.createGain(); n.rawGain=actx.createGain(); n.rawGain.gain.value=0;
   n.masterGain=actx.createGain();
   n.monitorGain=actx.createGain();
+  n.monitorDest=actx.createMediaStreamDestination();
   n.analyserIn=actx.createAnalyser(); n.analyserIn.fftSize=2048;
   n.analyserOut=actx.createAnalyser(); n.analyserOut.fftSize=2048;
   n.analysisMute=actx.createGain(); n.analysisMute.gain.value=0;
@@ -401,12 +411,25 @@ function buildGraph(mediaStream){
   n.processedGain.connect(n.masterGain);
   n.inputGain.connect(n.rawGain); n.rawGain.connect(n.masterGain);
   n.masterGain.connect(n.analyserOut);
-  // Odsłuch omija analizator; cicha gałąź utrzymuje pomiar live bez szeregu na torze słuchawek.
-  n.masterGain.connect(n.monitorGain); n.monitorGain.connect(actx.destination);
+  // Odsłuch omija analizator; w razie braku obsługi wyboru urządzenia trafia bezpośrednio do systemu.
+  n.monitorUsesElement=!!$("outputSelect").value&&typeof $("monitorAudio").setSinkId==="function";
+  n.masterGain.connect(n.monitorGain);
+  if(n.monitorUsesElement)n.monitorGain.connect(n.monitorDest);else n.monitorGain.connect(actx.destination);
   n.analyserOut.connect(n.analysisMute); n.analysisMute.connect(actx.destination);
   n.masterGain.connect(n.streamDest);
   n.inputGain.connect(n.rawRecGain); n.rawRecGain.connect(n.rawStreamDest);
   nodes=n; nodes.source=sourceNode; nodes.preComp=n.deEssSum;
+  monitorUsesElement=n.monitorUsesElement;
+  const monitorAudio=$("monitorAudio");
+  if(n.monitorUsesElement){
+    monitorAudio.srcObject=n.monitorDest.stream;
+    monitorAudio.play().catch(()=>{
+      try{n.monitorGain.disconnect(n.monitorDest);n.monitorGain.connect(actx.destination);}catch(e){}
+      n.monitorUsesElement=false;monitorUsesElement=false;monitorAudio.pause();monitorAudio.srcObject=null;
+      $("outputSelect").value="";localStorage.removeItem("micstudio-output-device");
+      $("outputStatus").textContent="Przeglądarka zablokowała osobny tor odsłuchu; używam domyślnego wyjścia audio.";
+    });
+  }
   updateCleanupRouting();
 
   // Bramka oraz automatyczne wyrównanie — wolne sterowanie poza callbackiem audio.
@@ -655,14 +678,135 @@ function updateCoach(db,peakDb){
 async function refreshDevices(){
   try{
     const devs=await navigator.mediaDevices.enumerateDevices();
-    const sel=$("deviceSelect"); const cur=sel.value;
-    sel.innerHTML='<option value="">Domyślny mikrofon</option>';
-    devs.filter(d=>d.kind==="audioinput").forEach((d,i)=>{
-      const o=document.createElement("option"); o.value=d.deviceId;
-      o.textContent=d.label||("Mikrofon "+(i+1)); sel.appendChild(o);
-    });
-    sel.value=cur;
-  }catch(e){/* brak dostępu */}
+    const inputSel=$("deviceSelect"),outputSel=$("outputSelect");
+    const activeId=stream?.getAudioTracks?.()[0]?.getSettings?.().deviceId||"";
+    const preferredInput=inputSel.value||localStorage.getItem("micstudio-input-device")||"";
+    const inputs=devs.filter(d=>d.kind==="audioinput");
+    inputSel.innerHTML='<option value="">Domyślny mikrofon</option>';
+    inputs.forEach((d,i)=>{const o=document.createElement("option");o.value=d.deviceId;o.textContent=d.label||("Mikrofon "+(i+1));inputSel.appendChild(o);});
+    const inputIds=inputs.map(d=>d.deviceId);
+    if(isLive&&activeId&&!inputIds.includes(activeId)){
+      inputSel.value="";localStorage.removeItem("micstudio-input-device");
+      $("inputStatus").textContent="Wybrane urządzenie zniknęło. Próbuję przełączyć na domyślny mikrofon…";
+      await switchInputDevice(true);
+    }else if(preferredInput&&inputIds.includes(preferredInput)) inputSel.value=preferredInput;
+    else if(activeId&&inputIds.includes(activeId)) inputSel.value=activeId;
+    else {inputSel.value="";if(preferredInput)localStorage.removeItem("micstudio-input-device");}
+
+    const preferredOutput=outputSel.value||localStorage.getItem("micstudio-output-device")||"";
+    const outputs=devs.filter(d=>d.kind==="audiooutput");
+    outputSel.innerHTML='<option value="">Domyślne wyjście systemu</option>';
+    outputs.forEach((d,i)=>{const o=document.createElement("option");o.value=d.deviceId;o.textContent=d.label||("Wyjście audio "+(i+1));outputSel.appendChild(o);});
+    const outputIds=outputs.map(d=>d.deviceId);
+    if(preferredOutput&&outputIds.includes(preferredOutput))outputSel.value=preferredOutput;
+    else {
+      outputSel.value="";
+      if(preferredOutput){
+        localStorage.removeItem("micstudio-output-device");
+        if(isLive)await applyOutputDevice(false);
+        else if(typeof $("monitorAudio").setSinkId==="function")await $("monitorAudio").setSinkId("").catch(()=>{});
+      }
+    }
+    const supported=typeof $("monitorAudio").setSinkId==="function";
+    outputSel.disabled=!supported;
+    $("pickOutputBtn").hidden=!navigator.mediaDevices.selectAudioOutput;
+    $("pickOutputBtn").disabled=!supported||!navigator.mediaDevices.selectAudioOutput;
+    if(!supported)$("outputStatus").textContent="Ta przeglądarka nie pozwala wybrać wyjścia z poziomu strony; używa wyjścia systemowego.";
+    else if(preferredOutput&&outputSel.value)await applyOutputDevice(false);
+    else $("outputStatus").textContent=outputs.length>1?"Wybierz słuchawki lub głośniki dla odsłuchu MicStudio.":"Aby zobaczyć urządzenia, kliknij „Wybierz urządzenie audio…” lub użyj wyjścia systemowego.";
+  }catch(e){$("inputStatus").textContent="Nie udało się odczytać listy urządzeń audio.";}
+}
+async function applyOutputDevice(showToast=true){
+  const audio=$("monitorAudio"),select=$("outputSelect"),deviceId=select.value;
+  if(typeof audio.setSinkId!=="function")return false;
+  try{
+    await audio.setSinkId(deviceId);
+    if(isLive&&nodes.monitorGain&&actx){
+      if(deviceId&&!monitorUsesElement){
+        audio.srcObject=nodes.monitorDest.stream;
+        await audio.play();
+        nodes.monitorGain.disconnect(actx.destination);nodes.monitorGain.connect(nodes.monitorDest);
+        monitorUsesElement=true;nodes.monitorUsesElement=true;
+      }else if(!deviceId&&monitorUsesElement){
+        nodes.monitorGain.disconnect(nodes.monitorDest);nodes.monitorGain.connect(actx.destination);
+        monitorUsesElement=false;nodes.monitorUsesElement=false;audio.pause();audio.srcObject=null;
+      }
+    }
+    if(deviceId)localStorage.setItem("micstudio-output-device",deviceId);else localStorage.removeItem("micstudio-output-device");
+    const label=select.selectedOptions[0]?.textContent||"Domyślne wyjście systemu";
+    $("outputStatus").textContent="Odsłuch MicStudio: "+label+".";
+    if(showToast)toast("Wyjście odsłuchu zmienione.");
+    return true;
+  }catch(e){
+    console.warn("Nie udało się zmienić wyjścia odsłuchu",e);
+    if(isLive&&nodes.monitorGain&&actx&&monitorUsesElement){
+      try{nodes.monitorGain.disconnect(nodes.monitorDest);nodes.monitorGain.connect(actx.destination);await audio.setSinkId("");}catch(ignore){}
+      monitorUsesElement=false;nodes.monitorUsesElement=false;
+    }
+    audio.pause();audio.srcObject=null;
+    select.value="";localStorage.removeItem("micstudio-output-device");
+    $("outputStatus").textContent="Nie można użyć tego wyjścia. Sprawdź, czy jest podłączone, albo wybierz domyślne.";
+    return false;
+  }
+}
+async function pickOutputDevice(){
+  if(!navigator.mediaDevices.selectAudioOutput){toast("Ta przeglądarka nie udostępnia wyboru urządzenia audio.");return;}
+  try{
+    const picked=await navigator.mediaDevices.selectAudioOutput();
+    await refreshDevices();
+    if(!Array.from($("outputSelect").options).some(option=>option.value===picked.deviceId)){
+      const option=document.createElement("option");option.value=picked.deviceId;option.textContent=picked.label||"Wybrane wyjście audio";$("outputSelect").appendChild(option);
+    }
+    $("outputSelect").value=picked.deviceId;
+    await applyOutputDevice();
+  }catch(e){if(e.name!=="NotAllowedError")toast("Nie udało się wybrać wyjścia audio.");}
+}
+async function switchInputDevice(automatic=false){
+  const oldStream=stream;
+  const requestedId=$("deviceSelect").value;
+  if(!oldStream||!actx||!nodes.inputGain){
+    if(requestedId)localStorage.setItem("micstudio-input-device",requestedId);else localStorage.removeItem("micstudio-input-device");
+    if(isLive)$("inputStatus").textContent="Tryb demo nie korzysta z prawdziwego mikrofonu. Wybrane wejście zadziała po włączeniu mikrofonu.";
+    return;
+  }
+  const oldTrack=oldStream.getAudioTracks()[0],activeId=oldTrack?.getSettings?.().deviceId||"";
+  if(!automatic&&requestedId===activeId)return;
+  $("deviceSelect").disabled=true;
+  $("inputStatus").textContent="Przełączam mikrofon bez zatrzymywania ustawień…";
+  let nextStream;
+  try{
+    nextStream=await getMicStream();
+    if(!isLive||stream!==oldStream){nextStream.getTracks().forEach(t=>t.stop());return;}
+    const nextSource=actx.createMediaStreamSource(nextStream);
+    nextSource.connect(nodes.inputGain);
+    const oldSource=nodes.source;
+    stream=nextStream;nodes.source=nextSource;
+    oldSource?.disconnect();oldStream.getTracks().forEach(t=>t.stop());
+    if(requestedId)localStorage.setItem("micstudio-input-device",requestedId);else localStorage.removeItem("micstudio-input-device");
+    $("inputStatus").textContent="Mikrofon aktywny — przełączenie zachowało bieżące brzmienie i suwaki.";
+    toast("Mikrofon przełączony bez resetowania ustawień.");
+    watchInputTrack(nextStream);runDiagnostics();
+  }catch(e){
+    nextStream?.getTracks().forEach(t=>t.stop());
+    if(stream===oldStream){
+      if(automatic&&oldTrack?.readyState==="ended"){
+        $("deviceSelect").value="";localStorage.removeItem("micstudio-input-device");stopAll();
+        $("inputStatus").textContent="Nie udało się ponownie połączyć mikrofonu.";showMicError(e.name||"Error",e.message||"");
+      }else{
+        $("deviceSelect").value=activeId;if(activeId)localStorage.setItem("micstudio-input-device",activeId);else localStorage.removeItem("micstudio-input-device");
+        $("inputStatus").textContent="Nie udało się przełączyć. Pozostawiam dotychczasowy mikrofon.";showMicError(e.name||"Error",e.message||"");
+      }
+    }
+  }finally{$("deviceSelect").disabled=false;}
+}
+function watchInputTrack(mediaStream){
+  const track=mediaStream?.getAudioTracks?.()[0];
+  track?.addEventListener("ended",()=>{
+    if(stream!==mediaStream||!isLive)return;
+    $("deviceSelect").value="";localStorage.removeItem("micstudio-input-device");
+    $("inputStatus").textContent="Mikrofon został odłączony. Próbuję użyć domyślnego wejścia…";
+    switchInputDevice(true);
+  },{once:true});
 }
 function getInputConstraints(naturalInput=usesNaturalInput()){
   return {echoCancellation:!naturalInput,noiseSuppression:naturalInput?false:$("nsCheck").checked,autoGainControl:false};
@@ -670,12 +814,7 @@ function getInputConstraints(naturalInput=usesNaturalInput()){
 async function getMicStream(){
   const devId=$("deviceSelect").value;
   const base=getInputConstraints();
-  try{
-    return await navigator.mediaDevices.getUserMedia({audio:{...base,deviceId:devId?{exact:devId}:undefined}});
-  }catch(e){
-    if(e&&e.name==="OverconstrainedError"&&devId) return await navigator.mediaDevices.getUserMedia({audio:base});
-    throw e;
-  }
+  return await navigator.mediaDevices.getUserMedia({audio:{...base,deviceId:devId?{exact:devId}:undefined}});
 }
 async function applyMicConstraints(naturalInput=usesNaturalInput()){
   const track=stream?.getAudioTracks?.()[0];
@@ -710,6 +849,9 @@ async function startMic(){
     permissionGranted=true;
     buildGraph(stream);
     isLive=true; updateLiveUI(true);
+    watchInputTrack(stream);
+    const activeId=stream.getAudioTracks()[0]?.getSettings?.().deviceId||$("deviceSelect").value;
+    if(activeId)localStorage.setItem("micstudio-input-device",activeId);
     await refreshDevices();
     toast("Mikrofon włączony 🎉");
     runDiagnostics();
@@ -718,6 +860,7 @@ async function startMic(){
     if(permissionGranted){
       // Dostęp jest przyznany — nie pokazuj mylącego komunikatu o odmowie.
       stream?.getTracks().forEach(t=>t.stop()); stream=null;
+      $("monitorAudio").pause();$("monitorAudio").srcObject=null;
       if(gateTimer){clearInterval(gateTimer);gateTimer=null;}
       if(actx){actx.close().catch(()=>{});actx=null;nodes={};}
       showMicError("AudioSetupError",e.message||"");
@@ -735,7 +878,7 @@ function startDemo(){
   const lfoG=ctx.createGain(); lfoG.gain.value=0.25;
   lfo.connect(lfoG); lfoG.connect(g.gain); g.gain.value=0.25;
   osc.connect(lp); lp.connect(g); osc.start(); lfo.start();
-  demoNodes={osc,lfo};
+  demoNodes={osc,lfo,ctx};
   // podepnij demo przez MediaStreamDestination (strumień działa między kontekstami)
   const dest=ctx.createMediaStreamDestination(); g.connect(dest);
   buildGraph(dest.stream);
@@ -743,9 +886,12 @@ function startDemo(){
   toast("Tryb demo — syntetyczny głos. Włącz prawdziwy mikrofon, żeby usłyszeć siebie.");
 }
 function stopAll(){
-  isLive=false;
+  isLive=false;monitorUsesElement=false;
+  const monitorAudio=$("monitorAudio");monitorAudio.pause();monitorAudio.srcObject=null;
+  const outputSupported=typeof monitorAudio.setSinkId==="function";
+  $("outputSelect").disabled=!outputSupported;$("pickOutputBtn").disabled=!outputSupported||!navigator.mediaDevices.selectAudioOutput;
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
-  if(demoNodes){try{demoNodes.osc.stop();demoNodes.lfo.stop();}catch(e){} demoNodes=null;}
+  if(demoNodes){try{demoNodes.osc.stop();demoNodes.lfo.stop();}catch(e){} demoNodes.ctx.close().catch(()=>{});demoNodes=null;}
   if($("pitchCorrectionCheck").checked){$("pitchCorrectionCheck").checked=false;disablePitchCorrection();resetPitchDetection();}
   if(gateTimer){clearInterval(gateTimer);gateTimer=null;}
   if(actx){actx.close().catch(()=>{});actx=null;nodes={};}
@@ -764,6 +910,9 @@ function updateLiveUI(live){
 }
 $("startBtn").onclick=()=>{isLive?stopAll():startMic();};
 $("demoBtn").onclick=startDemo;
+$("deviceSelect").addEventListener("change",()=>switchInputDevice());
+$("outputSelect").addEventListener("change",()=>applyOutputDevice());
+$("pickOutputBtn").addEventListener("click",pickOutputDevice);
 $("monitorCheck").onchange=e=>{if(nodes.monitorGain)nodes.monitorGain.gain.value=e.target.checked?+$("sMon").value/100:0;};
 $("nsCheck").addEventListener("change",()=>{
   savedNoiseSuppression=$("nsCheck").checked;
@@ -933,13 +1082,16 @@ async function runDiagnostics(){
   }catch(e){rows.push("🔑 Status zgody: niedostępny w tej przeglądarce");}
   try{
     const devs=await navigator.mediaDevices.enumerateDevices();
-    const mics=devs.filter(d=>d.kind==="audioinput");
-    rows.push("🎧 Urządzenia wejściowe: "+mics.length+(mics.length?" — "+mics.map(m=>m.label||"mikrofon").join(", "):""));
+    const mics=devs.filter(d=>d.kind==="audioinput"),outputs=devs.filter(d=>d.kind==="audiooutput");
+    rows.push("🎙️ Wejścia audio: "+mics.length+(mics.length?" — "+mics.map(m=>m.label||"mikrofon").join(", "):""));
+    rows.push("🔈 Wyjścia audio: "+outputs.length+(outputs.length?" — "+outputs.map(d=>d.label||"urządzenie audio").join(", "):""));
   }catch(e){rows.push("🎧 Nie można odczytać listy urządzeń");}
   const track=stream?.getAudioTracks?.()[0];
   if(track){
     const settings=track.getSettings();
     const state=v=>v===false?"wył.":v===true?"wł.":"brak danych";
+    rows.push("Aktywny mikrofon: "+(track.label||"nazwa niedostępna"));
+    rows.push("Format wejścia: "+(settings.sampleRate?settings.sampleRate+" Hz":"przeglądarka wybiera automatycznie")+(settings.channelCount?" · "+settings.channelCount+" kanał(y)":""));
     rows.push("Filtr echa: "+state(settings.echoCancellation));
     rows.push("Odszumianie wejścia: "+state(settings.noiseSuppression));
     rows.push("Automatyczna regulacja gain: "+state(settings.autoGainControl));
