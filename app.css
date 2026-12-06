@@ -389,3 +389,18 @@ body::before { z-index: 0; inset: -12%; opacity: 1; filter: saturate(1.42); }
 .rgb-mode .theme-toggle { border-color: #6557aa; background: #201d36; }
 body:not(.rgb-mode) .theme-toggle { border-color: #303b51; background: #141a27; }
 @media (max-width: 900px) { .sidebar { background: rgba(10, 14, 24, .84); } }
+
+/* Explicit user opt-in may override the OS reduced-motion pause for this RGB mode. */
+@media (prefers-reduced-motion: reduce) {
+  body.rgb-mode.rgb-motion-optin::before {
+    animation: q6AmbientBackground 9s ease-in-out infinite alternate, q6AmbientHue 16s linear infinite !important;
+    animation-duration: 9s, 16s !important;
+  }
+  body.rgb-mode.rgb-motion-optin .visualizer::before { animation: q6VisualizerWash 8s ease-in-out infinite alternate !important; animation-duration: 8s !important; }
+  body.rgb-mode.rgb-motion-optin .visualizer canvas { animation: micstudioSpectrumHue 25s linear infinite !important; animation-duration: 25s !important; }
+  body.rgb-mode.rgb-motion-optin .theme-swatch { animation: micstudioSpectrumFlow 5s ease-in-out infinite !important; animation-duration: 5s !important; }
+  body.rgb-mode.rgb-motion-optin .brand-mark { animation: micstudioSpectrumFlow 8s ease-in-out infinite !important; animation-duration: 8s !important; }
+  body.rgb-mode.rgb-motion-optin .btn-primary { animation: micstudioSpectrumFlow 9s ease-in-out infinite !important; animation-duration: 9s !important; }
+  body.rgb-mode.rgb-motion-optin .preset.active { animation: micstudioSpectrumFlow 9s ease-in-out infinite !important; animation-duration: 9s !important; }
+  body.rgb-mode.rgb-motion-optin .levelbar > div { animation: micstudioSpectrumFlow 8s ease-in-out infinite !important; animation-duration: 8s !important; }
+}

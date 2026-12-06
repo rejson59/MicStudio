@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MicStudio — panel mikrofonu | FIFINE Q6</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
-<link rel="stylesheet" href="app.css?v=rgb4">
+<link rel="stylesheet" href="app.css?v=rgb5">
 </head>
 <body class="rgb-mode">
 <div id="iframeBanner">
@@ -602,14 +602,28 @@ $("diagBtn").onclick=runDiagnostics;
 /* ============ START ============ */
 const rgbToggle=$("rgbMode");
 const rgbMotionPref=window.matchMedia("(prefers-reduced-motion: reduce)");
+let rgbMotionOptIn=localStorage.getItem("micstudio-rgb-motion-optin")==="on";
 rgbToggle.checked=localStorage.getItem("micstudio-rgb")!=="off";
 function syncRgbMode(save=false){
   document.body.classList.toggle("rgb-mode",rgbToggle.checked);
-  $("rgbModeStatus").textContent=rgbToggle.checked?(rgbMotionPref.matches?"PAUZA":"ON"):"OFF";
+  document.body.classList.toggle("rgb-motion-optin",rgbMotionOptIn);
+  const paused=rgbToggle.checked&&rgbMotionPref.matches&&!rgbMotionOptIn;
+  $("rgbModeStatus").textContent=rgbToggle.checked?(paused?"PAUZA":"ON"):"OFF";
+  rgbToggle.title=paused?"Kliknij, aby włączyć animację mimo systemowego ograniczenia ruchu":"Włącz lub wyłącz animowane tło RGB";
   if(save)localStorage.setItem("micstudio-rgb",rgbToggle.checked?"on":"off");
 }
 syncRgbMode();
-rgbToggle.addEventListener("change",()=>syncRgbMode(true));
+rgbToggle.addEventListener("click",event=>{
+  // Jeśli system wstrzymał ruch, pierwszy klik na zaznaczony przełącznik staje się jawną zgodą na animację.
+  if(rgbToggle.checked&&rgbMotionPref.matches&&!rgbMotionOptIn){
+    event.preventDefault();rgbMotionOptIn=true;
+    localStorage.setItem("micstudio-rgb-motion-optin","on");syncRgbMode();
+  }
+});
+rgbToggle.addEventListener("change",()=>{
+  if(rgbToggle.checked&&rgbMotionPref.matches){rgbMotionOptIn=true;localStorage.setItem("micstudio-rgb-motion-optin","on");}
+  syncRgbMode(true);
+});
 rgbMotionPref.addEventListener?.("change",()=>syncRgbMode());
 document.querySelectorAll(".side-nav a").forEach(link=>link.addEventListener("click",()=>{
   document.querySelectorAll(".side-nav a").forEach(item=>item.classList.toggle("active",item===link));
