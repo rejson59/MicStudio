@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>MicStudio — panel mikrofonu | FIFINE Q6</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+<link rel="stylesheet" href="app.css?v=rgb-fullscreen-2">
+</head>
+<body class="rgb-mode">
+<div id="iframeBanner">
+  <span>Podgląd w ramce nie obsługuje mikrofonu.</span>
+  <button onclick="window.open(location.href,'_blank')">Otwórz stronę w nowej karcie</button>
+</div>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Panel MicStudio">
+    <a class="brand" href="#studio" aria-label="MicStudio — strona główna">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span><span class="brand-name">MicStudio</span><span class="brand-sub">Konsola mikrofonu</span></span>
+    </a>
+    <nav class="side-nav" aria-label="Nawigacja">
+      <a class="active" href="#studio"><span class="nav-mark">◉</span>Studio</a>
+      <a href="#eqSection"><span class="nav-mark">≋</span>Korektor</a>
+      <a href="#recording"><span class="nav-mark">↗</span>Nagranie testowe</a>
+    </nav>
+    <div class="select-wrap">
+      <label for="deviceSelect">Źródło wejścia</label>
+      <select id="deviceSelect"><option value="">Domyślny mikrofon</option></select>
+    </div>
+    <div class="side-actions">
+      <button class="btn btn-primary" id="startBtn">Włącz mikrofon</button>
+      <button class="btn btn-secondary" id="demoBtn">Demo · bez wejścia</button>
+      <button class="btn btn-secondary" id="wizardBtn">Kreator ustawień</button>
+    </div>
+    <section class="side-group" id="profile" aria-labelledby="profileTitle">
+      <div class="side-group-head"><h2 class="side-label" id="profileTitle">Profil brzmienia</h2></div>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div class="side-save">
+        <button class="btn btn-secondary btn-small" id="saveBtn">Zapisz profil</button>
+        <button class="btn btn-secondary btn-small" id="resetBtn">Przywróć domyślne</button>
+      </div>
+    </section>
+    <details class="side-settings" id="device-settings">
+      <summary>Wygląd i wejście</summary>
+      <div class="settings-content">
+        <label class="chk"><input type="checkbox" id="nsCheck" checked> Odszumianie przeglądarki</label>
+        <label class="chk"><input type="checkbox" id="monitorCheck" checked> Odsłuch na słuchawkach</label>
+        <button class="btn btn-secondary btn-small" id="diagBtn">Diagnostyka mikrofonu</button>
+        <div id="diagBox">Diagnostyka: sprawdź dostępność mikrofonu i uprawnienia.</div>
+      </div>
+    </details>
+    <div class="side-note">Przetwarzanie działa lokalnie w przeglądarce. Do użycia efektów w Discordzie lub grach potrzebna będzie później wersja Windows.</div>
+  </aside>
+
+  <main class="app-main" id="studio">
+    <div class="topbar">
+      <div class="crumb">MicStudio <span aria-hidden="true">/</span> Studio</div>
+      <div class="topbar-right">
+        <label class="theme-toggle" for="rgbMode" title="Włącz lub wyłącz animowane tło RGB">
+          <input type="checkbox" id="rgbMode" checked aria-label="Animowane tło RGB">
+          <span class="theme-swatch" aria-hidden="true"></span><span>Tło RGB</span><span class="rgb-state" id="rgbModeStatus">ON</span>
+        </label>
+        <span class="badge">FIFINE Q6 · USB</span>
+        <span class="badge">Przetwarzanie lokalne</span>
+        <span class="badge" id="statusBadge">Nie podłączono</span>
+      </div>
+    </div>
+    <section class="page-heading">
+      <div>
+        <div class="eyebrow">PRZESTRZEŃ ROBOCZA</div>
+        <h1>Studio</h1>
+        <p>Ustaw brzmienie, sprawdź poziom i porównaj efekt przed nagraniem.</p>
+      </div>
+      <div class="local-note">Sesja pozostaje na tym urządzeniu</div>
+    </section>
+
+    <div class="studio-grid">
+      <div class="workspace">
+        <section class="panel" id="levels" aria-labelledby="signalTitle">
+          <div class="panel-head">
+            <div><h2 class="panel-title" id="signalTitle">Sygnał wejściowy</h2><p class="panel-subtitle">Mów normalnie, by sprawdzić poziom i zapas przed przesterem.</p></div>
+            <span class="eyebrow">MONITOR</span>
+          </div>
+          <div class="visualizer">
+            <div class="viz-meta"><span>FALA · LIVE</span><span id="vizSampleRate">PRÓBKOWANIE · AUTO</span></div>
+            <canvas id="viz" width="900" height="244" aria-label="Wizualizacja sygnału audio"></canvas>
+            <div class="visualizer-empty" aria-hidden="true"><div class="empty-line"></div><strong>Brak aktywnego sygnału</strong><span>Włącz mikrofon, aby rozpocząć podgląd</span></div>
+          </div>
+          <div class="levelbar"><div id="levelFill"></div></div>
+          <div class="meters">
+            <div class="meter" id="mRms"><b>—</b><small>Średni poziom</small></div>
+            <div class="meter" id="mPeak"><b>—</b><small>Szczyt</small></div>
+            <div class="meter" id="mNoise"><b>—</b><small>Szum tła</small></div>
+            <div class="meter" id="mGain"><b>+14 dB</b><small>Wzmocnienie</small></div>
+          </div>
+          <div class="coach" id="coach">Włącz mikrofon, aby zobaczyć poziom sygnału i wskazówki.</div>
+        </section>
+
+        <div class="sub-panels">
+          <section class="panel" aria-labelledby="compareTitle">
+            <div class="panel-head"><h2 class="panel-title" id="compareTitle">Porównanie A / B</h2></div>
+            <div class="ab-toggle">
+              <button id="abRaw">A · Bez obróbki</button>
+              <button id="abProc" class="active">B · MicStudio</button>
+            </div>
+            <p class="hint">Przełączaj w trakcie mówienia. B wykorzystuje aktywny profil i regulacje z prawego panelu.</p>
+          </section>
+          <section class="panel" id="recording" aria-labelledby="recordTitle">
+            <div class="panel-head"><div><h2 class="panel-title" id="recordTitle">Nagranie kontrolne</h2><p class="panel-subtitle">Zapisuje równolegle sygnał surowy i przetworzony.</p></div></div>
+            <div class="row">
+              <button class="btn btn-danger" id="recBtn" disabled>Nagraj test</button>
+              <button class="btn btn-secondary" id="playTestBtn" disabled>Odtwórz</button>
+            </div>
+            <div class="rec-status" id="recStatus">Nagraj kilka sekund mówienia, aby porównać wersje.</div>
+            <div id="recResults"></div>
+          </section>
+        </div>
+      </div>
+
+      <aside class="control-rail" aria-label="Regulacja dźwięku">
+        <section class="panel" aria-labelledby="dynamicsTitle">
+          <div class="panel-head"><div><h2 class="panel-title" id="dynamicsTitle">Dynamika i poziom</h2><p class="panel-subtitle">Efekt zmienia się w czasie rzeczywistym.</p></div></div>
+          <div class="slider-row"><div class="top"><span>Wzmocnienie wejścia</span><span id="vGain">+14 dB</span></div><input type="range" id="sGain" min="-12" max="30" step="1" value="14" aria-label="Wzmocnienie wejścia"></div>
+          <div class="slider-row"><div class="top"><span>Bramka szumów</span><span id="vGate">-42 dB</span></div><input type="range" id="sGate" min="-60" max="-20" step="1" value="-42" aria-label="Próg bramki szumów"></div>
+          <div class="slider-row"><div class="top"><span>Próg kompresora</span><span id="vCompT">-20 dB</span></div><input type="range" id="sCompT" min="-40" max="0" step="1" value="-20" aria-label="Próg kompresora"></div>
+          <div class="slider-row"><div class="top"><span>Siła kompresji</span><span id="vCompR">3.0 : 1</span></div><input type="range" id="sCompR" min="1" max="10" step="0.5" value="3" aria-label="Siła kompresji"></div>
+          <div class="slider-row"><div class="top"><span>Ochrona szczytów</span><span id="vLim">-3 dB</span></div><input type="range" id="sLim" min="-12" max="0" step="1" value="-3" aria-label="Limiter"></div>
+          <div class="slider-row"><div class="top"><span>Głośność odsłuchu</span><span id="vMon">80%</span></div><input type="range" id="sMon" min="0" max="100" step="1" value="80" aria-label="Głośność odsłuchu"></div>
+        </section>
+        <section class="panel" id="eqSection" aria-labelledby="eqTitle">
+          <div class="panel-head"><div><h2 class="panel-title" id="eqTitle">Korektor</h2><p class="panel-subtitle">Pięć pasm do subtelnego kształtowania głosu.</p></div></div>
+          <div class="eq-grid" id="eqGrid"></div>
+          <p class="control-note">Zmiany są zapisywane tylko wtedy, gdy wybierzesz „Zapisz profil”.</p>
+        </section>
+        <section class="panel" id="pitchCorrectionPanel" aria-labelledby="pitchCorrectionTitle">
+          <div class="panel-head"><div><h2 class="panel-title" id="pitchCorrectionTitle">Auto-Tune · eksperyment</h2><p class="panel-subtitle">Mocne strojenie do szacowanej tonacji utworu.</p></div></div>
+          <label class="chk"><input type="checkbox" id="pitchCorrectionCheck" disabled> Korekcja wysokości na żywo</label>
+          <div class="calib-box"><div class="big" id="pitchNote">—</div><div id="pitchKey">Tonacja: nieustalona</div></div>
+          <p class="control-note" id="pitchCorrectionStatus">Wybierz preset „Śpiew” i włącz mikrofon. Korekcja dodaje około 33–36 ms opóźnienia algorytmu.</p>
+        </section>
+        <details class="panel info-panel">
+          <summary>Ustawienie FIFINE Q6</summary>
+          <div class="info-body">
+            <div class="tip"><b>Odległość:</b> 10–15 cm od ust, lekko z boku.</div>
+            <div class="tip"><b>Gain na mikrofonie:</b> zacznij od 70–80%, potem ustaw poziom głosem.</div>
+            <div class="tip"><b>Akustyka:</b> użyj pop filtra, skieruj tył mikrofonu w stronę hałasu i odizoluj statyw od biurka.</div>
+          </div>
+        </details>
+      </aside>
+    </div>
+    <footer class="app-footer"><span>MicStudio · prototyp przeglądarkowy · build AT-v5</span><span>Efekty są odsłuchiwane i nagrywane w tej karcie. Przeglądarka nie udostępnia ich jako mikrofonu systemowego.</span></footer>
+  </main>
+</div>
+
+<!-- WIZARD -->
+<div class="modal-overlay" id="wizardOverlay">
+  <div class="modal">
+    <h3>✨ Kreator ustawień MicStudio</h3>
+    <p class="sub">5 minut i Twój FIFINE Q6 brzmi jak w studio. Odpowiadaj szczerze — to tylko test lokalny.</p>
+    <div class="steps" id="wizSteps"><span></span><span></span><span></span><span></span></div>
+    <div id="wizBody"></div>
+    <div class="row" style="margin-top:20px">
+      <button class="btn btn-ghost" id="wizBack">← Wstecz</button>
+      <button class="btn btn-primary" id="wizNext">Dalej →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ PRESETY ============ */
+const PRESETS = {
+  discordStudio: {name:"Studio · czysty sygnał", ico:"◉", desc:"Otwarty mikrofon bez EQ, kompresji, bramki i filtrów przeglądarki.", gain:0, gate:-60, compT:0, compR:1, lim:0, mon:80, eq:[0,0,0,0,0]},
+  voiceLevel: {name:"Studio · równy poziom", ico:"🎚️", desc:"Łagodna kompresja i limiter wyrównują głośne sylaby; bez filtrów przeglądarki.", gain:0, gate:-60, compT:-24, compR:2.5, lim:-3, mon:80, eq:[0,0,0,0,0]},
+  fifine:  {name:"FIFINE Q6 — Studio", ico:"🎙️", desc:"EQ pod Q6 + łagodne wyrównanie głośności; bez filtrów przeglądarki.", gain:14, gate:-60, compT:-24, compR:2.5, lim:-3, mon:80, eq:[3,2,0,4,2]},
+  podcast: {name:"Podcast", ico:"🎧", desc:"Ciepły, pełny głos jak w radiu. Do rozmów i nagrań.", gain:14, gate:-44, compT:-22, compR:3.5, lim:-3, mon:80, eq:[4,3,0,3,2]},
+  gaming:  {name:"Gaming / Komunikacja", ico:"🎮", desc:"Wyraźny głos na Discordzie, szum klawiatury wyciszony.", gain:16, gate:-38, compT:-18, compR:2.5, lim:-2, mon:85, eq:[2,1,1,6,3]},
+  streamer: {name:"Streamer", ico:"🔴", desc:"Energiczny, przebija się przez grę i muzykę.", gain:15, gate:-40, compT:-19, compR:3, lim:-2, mon:80, eq:[3,1,1,5,3]},
+  singing: {name:"Śpiew", ico:"🎤", desc:"Szerokie pasmo i łagodna dynamika; opcjonalny Auto-Tune eksperymentalny.", gain:12, gate:-60, compT:-24, compR:2, lim:-4, mon:75, eq:[2,1,0,3,4]},
+  office:  {name:"Biuro / Zoom", ico:"💼", desc:"Maksymalna czystość głosu, reszta świata znika.", gain:15, gate:-36, compT:-18, compR:3, lim:-3, mon:80, eq:[1,0,1,6,2]},
+  cinema:  {name:"Kino / ASMR", ico:"🎬", desc:"Głębia, ciepło, delikatne pogłosienie. Do filmów i ASMR.", gain:13, gate:-46, compT:-23, compR:2.5, lim:-4, mon:75, eq:[5,3,-1,2,3]},
+};
+const EQ_BANDS = [
+  {f:100, type:"lowshelf", label:"100 Hz\nciepło"},
+  {f:250, type:"peaking", label:"250 Hz\npełnia"},
+  {f:800, type:"peaking", label:"800 Hz\nśrodek"},
+  {f:3500, type:"peaking", label:"3,5 kHz\nklarowność"},
+  {f:8000, type:"highshelf", label:"8 kHz\npowietrze"},
+];
+
+/* ============ STAN ============ */
+let actx=null, nodes={}, stream=null, demoNodes=null;
+let isLive=false, bypass=false, currentPreset="discordStudio";
+let savedNoiseSuppression=true, lastVizFrame=0;
+let recorders=[], recChunks=[], recStart=0, recTimer=null, lastBlobs={};
+let noiseFloorDb=-70, peakHold=-99, coachTimer=0, gateTimer=null;
+let wizStep=0, wizChoice="discordStudio", calibSamples=[];
+const NOTE_NAMES=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const MAJOR_KEY_PROFILE=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+const MINOR_KEY_PROFILE=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+let pitchHistogram=Array(12).fill(0), pitchFeedbackCount=0, pitchKeyCandidate="", pitchKeyCandidateStreak=0, pitchKeyStable="";
+
+/* ============ POMOCNICZE ============ */
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+function dbToLin(db){return Math.pow(10,db/20);}
+function rmsDb(arr){let s=0;for(let i=0;i<arr.length;i++)s+=arr[i]*arr[i];const rms=Math.sqrt(s/arr.length);return rms>0?20*Math.log10(rms):-99;}
+
+/* ============ BUDOWA UI: presety + EQ ============ */
+function buildPresets(){
+  const g=$("presetGrid"); g.innerHTML="";
+  Object.entries(PRESETS).forEach(([key,p])=>{
+    const b=document.createElement("button");
+    b.className="preset"+(key===currentPreset?" active":"");
+    b.innerHTML=`<span class="ico" aria-hidden="true">${p.ico}</span><span class="preset-copy"><b>${p.name}</b><small>${p.desc}</small></span>`;
+    b.onclick=()=>{applyPreset(key);toast("Preset: "+p.name);};
+    g.appendChild(b);
+  });
+}
+function buildEQ(){
+  const g=$("eqGrid"); g.innerHTML="";
+  EQ_BANDS.forEach((band,i)=>{
+    const d=document.createElement("div"); d.className="eq-band";
+    d.innerHTML=`<b id="eqV${i}">0 dB</b><input type="range" id="eq${i}" min="-12" max="12" step="1" value="0"><small>${band.label.replace("\n","<br>")}</small>`;
+    g.appendChild(d);
+    d.querySelector("input").addEventListener("input",e=>{setEQ(i,+e.target.value);});
+  });
+}
+function setEQ(i,val){
+  $("eqV"+i).textContent=(val>0?"+":"")+val+" dB";
+  if(nodes.eq && nodes.eq[i]) nodes.eq[i].gain.value=val;
+}
+function usesNaturalInput(key=currentPreset){return key==="discordStudio"||key==="voiceLevel"||key==="fifine"||key==="singing";}
+function bindSlider(id,vid,fmt,fn){
+  const el=$(id);
+  const upd=()=>{$(vid).textContent=fmt(+el.value);fn(+el.value);};
+  el.addEventListener("input",upd); upd();
+}
+function bindControls(){
+  bindSlider("sGain","vGain",v=>(v>0?"+":"")+v+" dB",v=>{if(nodes.inputGain)nodes.inputGain.gain.value=dbToLin(v);$("mGain").textContent=(v>0?"+":"")+v+" dB";});
+  bindSlider("sGate","vGate",v=>v+" dB",()=>{});
+  bindSlider("sCompT","vCompT",v=>v+" dB",v=>{if(nodes.comp)nodes.comp.threshold.value=v;});
+  bindSlider("sCompR","vCompR",v=>v.toFixed(1)+" : 1",v=>{if(nodes.comp)nodes.comp.ratio.value=v;});
+  bindSlider("sLim","vLim",v=>v+" dB",v=>{if(nodes.limiter)nodes.limiter.threshold.value=v;});
+  bindSlider("sMon","vMon",v=>v+"%",v=>{if(nodes.monitorGain)nodes.monitorGain.gain.value=v/100;});
+}
+function applyPreset(key){
+  currentPreset=key; const p=PRESETS[key];
+  const clean=key==="discordStudio";
+  const naturalInput=usesNaturalInput(key);
+  if(naturalInput){
+    if(!$('nsCheck').disabled) savedNoiseSuppression=$('nsCheck').checked;
+    $('nsCheck').checked=false; $('nsCheck').disabled=true;
+  }else{
+    $('nsCheck').disabled=false; $('nsCheck').checked=savedNoiseSuppression;
+  }
+  $("sGain").value=p.gain; $("sGate").value=p.gate; $("sCompT").value=p.compT;
+  $("sCompR").value=p.compR; $("sLim").value=p.lim; $("sMon").value=p.mon;
+  ["sGain","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));
+  p.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});
+  buildPresets();
+  if(nodes.processedGain) setBypass(clean);
+  if(key!=="singing"&&$("pitchCorrectionCheck").checked){
+    $("pitchCorrectionCheck").checked=false;
+    disablePitchCorrection(); resetPitchDetection();
+  }
+  syncPitchCorrectionUI();
+  if(isLive) applyMicConstraints(naturalInput);
+}
+function readState(){return {gain:+$("sGain").value,gate:+$("sGate").value,compT:+$("sCompT").value,compR:+$("sCompR").value,lim:+$("sLim").value,mon:+$("sMon").value,eq:EQ_BANDS.map((_,i)=>+$("eq"+i).value)};}
+function writeState(s){$("sGain").value=s.gain;$("sGate").value=s.gate;$("sCompT").value=s.compT;$("sCompR").value=s.compR;$("sLim").value=s.lim;$("sMon").value=s.mon;["sGain","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));s.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});}
+
+/* ============ GRAF AUDIO ============ */
+function buildGraph(mediaStream){
+  actx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+  $("vizSampleRate").textContent=(actx.sampleRate/1000).toFixed(1)+" kHz";
+  if(actx.state==="suspended") actx.resume().catch(()=>{});
+  const sourceNode=actx.createMediaStreamSource(mediaStream);
+  const n={};
+  n.inputGain=actx.createGain();
+  n.highpass=actx.createBiquadFilter(); n.highpass.type="highpass"; n.highpass.frequency.value=75; n.highpass.Q.value=0.7;
+  n.eq=EQ_BANDS.map(b=>{const f=actx.createBiquadFilter();f.type=b.type;f.frequency.value=b.f;f.Q.value=1;return f;});
+  n.comp=actx.createDynamicsCompressor(); n.comp.attack.value=0.008; n.comp.release.value=0.18; n.comp.knee.value=18;
+  n.gateGain=actx.createGain();
+  n.limiter=actx.createDynamicsCompressor(); n.limiter.attack.value=0.002; n.limiter.release.value=0.1; n.limiter.ratio.value=20; n.limiter.knee.value=0;
+  n.processedGain=actx.createGain(); n.rawGain=actx.createGain(); n.rawGain.gain.value=0;
+  n.masterGain=actx.createGain();
+  n.monitorGain=actx.createGain();
+  n.analyserIn=actx.createAnalyser(); n.analyserIn.fftSize=2048;
+  n.analyserOut=actx.createAnalyser(); n.analyserOut.fftSize=2048;
+  n.analysisMute=actx.createGain(); n.analysisMute.gain.value=0;
+  n.waveformBuffer=new Float32Array(n.analyserOut.fftSize);
+  n.spectrumBuffer=new Uint8Array(n.analyserOut.frequencyBinCount);
+  n.streamDest=actx.createMediaStreamDestination(); n.rawStreamDest=actx.createMediaStreamDestination(); n.rawRecGain=actx.createGain();
+
+  sourceNode.connect(n.inputGain);
+  n.inputGain.connect(n.analyserIn);
+  n.inputGain.connect(n.highpass);
+  let prev=n.highpass; n.eq.forEach(f=>{prev.connect(f);prev=f;});
+  prev.connect(n.comp); n.comp.connect(n.gateGain); n.gateGain.connect(n.limiter); n.limiter.connect(n.processedGain);
+  n.processedGain.connect(n.masterGain);
+  n.inputGain.connect(n.rawGain); n.rawGain.connect(n.masterGain);
+  n.masterGain.connect(n.analyserOut);
+  // Odsłuch omija analizator; cicha gałąź utrzymuje pomiar live bez szeregu na torze słuchawek.
+  n.masterGain.connect(n.monitorGain); n.monitorGain.connect(actx.destination);
+  n.analyserOut.connect(n.analysisMute); n.analysisMute.connect(actx.destination);
+  n.masterGain.connect(n.streamDest);
+  n.inputGain.connect(n.rawRecGain); n.rawRecGain.connect(n.rawStreamDest);
+  nodes=n; nodes.source=sourceNode; nodes.preComp=prev;
+
+  // bramka szumów — prosta, w pętli
+  const buf=new Float32Array(n.analyserIn.fftSize);
+  gateTimer=setInterval(()=>{
+    if(!isLive) return;
+    n.analyserIn.getFloatTimeDomainData(buf);
+    const db=rmsDb(buf);
+    const thr=+$("sGate").value;
+    const target=db<thr?0.12:1;
+    n.gateGain.gain.setTargetAtTime(target,actx.currentTime,0.03);
+  },50);
+
+  applyPreset(currentPreset);
+  setBypass(currentPreset==="discordStudio");
+  requestAnimationFrame(drawLoop);
+}
+function setBypass(raw){
+  bypass=raw;
+  if(!nodes.processedGain) return;
+  nodes.processedGain.gain.value=raw?0:1;
+  nodes.rawGain.gain.value=raw?1:0;
+  $("abRaw").classList.toggle("active",raw);
+  $("abProc").classList.toggle("active",!raw);
+}
+function syncPitchCorrectionUI(){
+  const check=$("pitchCorrectionCheck"); if(!check) return;
+  const eligible=isLive&&currentPreset==="singing";
+  // Pozostaw przełącznik klikalny: jeśli warunki nie są spełnione, handler wyjaśni czego brakuje.
+  check.disabled=false;
+  if(!check.checked&&!eligible){
+    const missing=[];
+    if(currentPreset!=="singing") missing.push("wybierz preset „Śpiew”");
+    if(!isLive) missing.push("włącz mikrofon");
+    $("pitchCorrectionStatus").textContent="Aby uruchomić Auto-Tune, "+missing.join(" i ")+". Korekcja dodaje około 33–36 ms opóźnienia algorytmu.";
+  }else if(!check.checked) $("pitchCorrectionStatus").textContent="Gotowe do uruchomienia. Mocne strojenie z automatycznym szacunkiem tonacji; dodaje około 33–36 ms opóźnienia.";
+}
+function resetPitchDetection(){
+  pitchHistogram.fill(0); pitchFeedbackCount=0; pitchKeyCandidate=""; pitchKeyCandidateStreak=0; pitchKeyStable="";
+  if($("pitchNote")) $("pitchNote").textContent="—";
+  if($("pitchKey")) $("pitchKey").textContent="Tonacja: nieustalona";
+}
+function estimateSungKey(){
+  const total=pitchHistogram.reduce((a,b)=>a+b,0);
+  const active=pitchHistogram.filter(v=>v>0.8).length;
+  if(pitchFeedbackCount<12||total<8||active<3) return null;
+  const meanX=total/12;
+  let best=null,second=null;
+  for(const mode of ["major","minor"]){
+    const profile=mode==="major"?MAJOR_KEY_PROFILE:MINOR_KEY_PROFILE;
+    const meanY=profile.reduce((a,b)=>a+b,0)/12;
+    const varianceY=profile.reduce((sum,v)=>sum+(v-meanY)**2,0);
+    for(let tonic=0;tonic<12;tonic++){
+      let numerator=0,varianceX=0;
+      for(let pc=0;pc<12;pc++){
+        const x=pitchHistogram[pc]-meanX;
+        const y=profile[(pc-tonic+12)%12]-meanY;
+        numerator+=x*y; varianceX+=x*x;
+      }
+      const score=varianceX&&varianceY?numerator/Math.sqrt(varianceX*varianceY):0;
+      const candidate={tonic,mode,score,id:tonic+":"+mode};
+      if(!best||score>best.score){second=best;best=candidate;}
+      else if(!second||score>second.score) second=candidate;
+    }
+  }
+  if(!best||best.score<0.15||!second||best.score-second.score<0.025) return null;
+  return best;
+}
+function applyPitchEstimate(frequencyHz,voiced){
+  if(!voiced||!Number.isFinite(frequencyHz)||frequencyHz<40||frequencyHz>1100) return;
+  const midi=Math.round(69+12*Math.log2(frequencyHz/440));
+  const pc=((midi%12)+12)%12;
+  $("pitchNote").textContent=NOTE_NAMES[pc]+(Math.floor(midi/12)-1);
+  for(let i=0;i<12;i++) pitchHistogram[i]*=0.96;
+  pitchHistogram[pc]+=1; pitchFeedbackCount++;
+  const inferred=estimateSungKey();
+  if(!inferred){
+    if(!pitchKeyStable) $("pitchKey").textContent="Tonacja: wykrywam…";
+    return;
+  }
+  if(inferred.id===pitchKeyCandidate) pitchKeyCandidateStreak++;
+  else{pitchKeyCandidate=inferred.id;pitchKeyCandidateStreak=1;}
+  if(pitchKeyCandidateStreak<3||pitchKeyStable===inferred.id) return;
+  pitchKeyStable=inferred.id;
+  const intervals=inferred.mode==="major"?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];
+  const mask=Array(12).fill(false); intervals.forEach(step=>mask[(inferred.tonic+step)%12]=true);
+  nodes.pitchNode?.port.postMessage({type:"notes",mask});
+  $("pitchKey").textContent="Tonacja ≈ "+NOTE_NAMES[inferred.tonic]+(inferred.mode==="major"?" dur":" moll");
+  $("pitchCorrectionStatus").textContent="Auto-Tune działa; tonacja jest szacowana z melodii i może być niedokładna. Opóźnienie korektora: około 33–36 ms.";
+}
+function handlePitchWorkletMessage(node,message){
+  if(nodes.pitchNode!==node) return;
+  if(message.type==="ready"){
+    const ms=message.latencyFrames/message.sampleRate*1000;
+    $("pitchCorrectionStatus").textContent="Auto-Tune aktywny · opóźnienie algorytmu ok. "+ms.toFixed(0)+" ms + wyjście audio. Śpiewaj kilka sekund, by oszacować tonację.";
+  }else if(message.type==="pitch") applyPitchEstimate(message.frequencyHz,message.voiced);
+  else if(message.type==="error"){
+    if(nodes.pitchNode!==node) return;
+    $("pitchCorrectionCheck").checked=false;
+    disablePitchCorrection(); resetPitchDetection();
+    const detail=message.message||"brak szczegółów błędu z AudioWorklet";
+    $("pitchCorrectionStatus").textContent="Auto-Tune niedostępny: "+detail+". Dźwięk wrócił do zwykłego profilu Śpiew.";
+    toast("Auto-Tune nie wystartował: "+detail);
+  }
+}
+async function enablePitchCorrection(){
+  if(!isLive||currentPreset!=="singing"||!actx){
+    $("pitchCorrectionCheck").checked=false; syncPitchCorrectionUI();
+    const missing=[];
+    if(currentPreset!=="singing") missing.push("wybierz preset „Śpiew”");
+    if(!isLive) missing.push("włącz mikrofon");
+    toast("Aby uruchomić Auto-Tune: "+missing.join(" i ")+"."); return;
+  }
+  if(nodes.pitchNode) return;
+  const context=actx;
+  try{
+    if(!context.audioWorklet||typeof AudioWorkletNode==="undefined") throw new Error("Ta przeglądarka nie obsługuje AudioWorklet.");
+    if(!nodes.pitchModuleLoaded){
+      $("pitchCorrectionStatus").textContent="Ładuję korektor głosu…";
+      await context.audioWorklet.addModule(new URL("pitch-correction-worklet-v5.js",document.baseURI));
+      if(context!==actx||!isLive||!$("pitchCorrectionCheck").checked) return;
+    }
+    if(context!==actx||!isLive||!$("pitchCorrectionCheck").checked) return;
+    resetPitchDetection();
+    let node=null,lastNodeError;
+    for(let attempt=0;attempt<4&&!node;attempt++){
+      try{
+        node=new AudioWorkletNode(context,"micstudio-pitch-correction-v5",{
+          numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit"
+        });
+      }catch(error){
+        lastNodeError=error;
+        if(!String(error?.message||error).includes("node name")||attempt===3) throw error;
+        await new Promise(resolve=>setTimeout(resolve,50*(attempt+1)));
+      }
+    }
+    if(!node) throw lastNodeError;
+    nodes.pitchModuleLoaded=true;
+    node.port.onmessage=event=>handlePitchWorkletMessage(node,event.data||{});
+    node.addEventListener("processorerror",()=>{
+      if(nodes.pitchNode!==node) return;
+      $("pitchCorrectionCheck").checked=false;
+      disablePitchCorrection(); resetPitchDetection();
+      const detail="AudioWorklet zgłosił processorerror bez dodatkowych szczegółów.";
+      $("pitchCorrectionStatus").textContent=detail+" Zwykły profil Śpiew pozostaje aktywny; odśwież stronę i sprawdź Chrome lub Edge.";
+      toast(detail);
+    });
+    nodes.pitchNode=node;
+    nodes.preComp.disconnect(nodes.comp);
+    nodes.preComp.connect(node); node.connect(nodes.comp);
+    $("pitchCorrectionStatus").textContent="Korektor uruchamia się; w tym czasie sygnał przechodzi bez zmian.";
+  }catch(error){
+    $("pitchCorrectionCheck").checked=false;
+    disablePitchCorrection();
+    const detail=error?.message||String(error)||"nieznany błąd uruchamiania";
+    $("pitchCorrectionStatus").textContent="Auto-Tune niedostępny: "+detail;
+    toast("Auto-Tune nie wystartował: "+detail);
+  }
+}
+function disablePitchCorrection(){
+  const node=nodes.pitchNode;
+  if(!node) return;
+  try{node.port.postMessage({type:"dispose"});}catch(e){}
+  try{nodes.preComp.disconnect(node);}catch(e){}
+  try{node.disconnect();}catch(e){}
+  try{nodes.preComp.connect(nodes.comp);}catch(e){}
+  nodes.pitchNode=null;
+}
+$("pitchCorrectionCheck").addEventListener("change",event=>{
+  if(event.target.checked) enablePitchCorrection();
+  else{disablePitchCorrection();resetPitchDetection();syncPitchCorrectionUI();}
+});
+$("abRaw").onclick=()=>setBypass(true);
+$("abProc").onclick=()=>setBypass(false);
+
+/* ============ WIZUALIZACJA + METRYKI + COACH ============ */
+const viz=$("viz"), vctx=viz.getContext("2d");
+function drawLoop(timestamp=performance.now()){
+  if(!isLive) return;
+  // 30 fps wystarcza do płynnego miernika i ogranicza obciążenie w przeglądarce.
+  if(timestamp-lastVizFrame<1000/30){requestAnimationFrame(drawLoop);return;}
+  lastVizFrame=timestamp;
+  const w=viz.width,h=viz.height;
+  vctx.clearRect(0,0,w,h);
+  const buf=nodes.waveformBuffer;
+  nodes.analyserOut.getFloatTimeDomainData(buf);
+  const db=rmsDb(buf);
+  let peak=0; for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a;}
+  const peakDb=peak>0?20*Math.log10(peak):-99;
+  peakHold=Math.max(peakHold-0.075,peakDb);
+
+  vctx.strokeStyle="#55d7e8"; vctx.lineWidth=2; vctx.beginPath();
+  const step=Math.ceil(buf.length/w);
+  for(let x=0;x<w;x++){const v=buf[x*step]||0;const y=h/2+v*h*0.45;x===0?vctx.moveTo(x,y):vctx.lineTo(x,y);}
+  vctx.stroke();
+
+  const spec=nodes.spectrumBuffer;
+  nodes.analyserOut.getByteFrequencyData(spec);
+  const bars=48,bw=w/bars;
+  const grad=vctx.createLinearGradient(0,h,0,h*0.5);
+  grad.addColorStop(0,"#6554cf"); grad.addColorStop(1,"#55d7e8");
+  vctx.fillStyle=grad;
+  for(let i=0;i<bars;i++){
+    const v=spec[Math.floor(Math.pow(i/bars,1.4)*spec.length*0.7)]/255;
+    const bh=v*h*0.5;
+    vctx.fillRect(i*bw+1,h-bh,bw-2,bh);
+  }
+  $("levelFill").style.width=Math.max(0,Math.min(100,(db+60)/60*100))+"%";
+  $("mRms").querySelector("b").textContent=db<=-60?"—":db.toFixed(1)+" dB";
+  $("mPeak").querySelector("b").textContent=peakHold<=-60?"—":peakHold.toFixed(1)+" dB";
+  $("mRms").className="meter "+(db>-45&&db<-15?"good":db<=-50?"warn":"");
+  $("mPeak").className="meter "+(peakHold>-1?"bad":peakHold>-6?"warn":"good");
+  if(db>-55&&db<-35) noiseFloorDb=noiseFloorDb*0.975+db*0.025;
+  $("mNoise").querySelector("b").textContent=noiseFloorDb<=-60?"—":noiseFloorDb.toFixed(0)+" dB";
+  $("mNoise").className="meter "+(noiseFloorDb>-35?"bad":noiseFloorDb>-45?"warn":"good");
+  if(wizStep===1&&calibSamples.length<90){calibSamples.push(db);if(calibSamples.length>=90)finishCalibration();}
+  const now=performance.now();
+  if(now-coachTimer>600){coachTimer=now;updateCoach(db,peakDb);}
+  requestAnimationFrame(drawLoop);
+}
+function updateCoach(db,peakDb){
+  const c=$("coach");
+  const set=(cls,html)=>{c.className="coach "+cls;c.innerHTML=html;};
+  if(peakDb>-1) set("bad","<b>Poziom zbyt wysoki.</b> Zmniejsz wzmocnienie wejścia lub gain na FIFINE Q6, aby uniknąć przesterowania.");
+  else if(db<=-55) set("warn","<b>Sygnał jest cichy.</b> Zbliż się do mikrofonu (10–15 cm) lub stopniowo zwiększ wzmocnienie.");
+  else if(noiseFloorDb>-35) set("warn","<b>Wysoki szum tła</b> ("+noiseFloorDb.toFixed(0)+" dB). Ustaw mikrofon bliżej i ogranicz hałas w pomieszczeniu.");
+  else if(db>-45&&db<-18&&peakHold<-6) set("good","<b>Poziom jest prawidłowy.</b> Zostaje zapas przed przesterowaniem. Możesz nagrać próbkę i odsłuchać obie wersje.");
+  else if(db>=-18) set("warn","<b>Poziom jest dość wysoki.</b> Zostaw trochę zapasu; celuj w szczyty poniżej −6 dB.");
+  else set("","Mów normalnie — analizuję poziom sygnału.");
+}
+
+/* ============ START / STOP ============ */
+async function refreshDevices(){
+  try{
+    const devs=await navigator.mediaDevices.enumerateDevices();
+    const sel=$("deviceSelect"); const cur=sel.value;
+    sel.innerHTML='<option value="">Domyślny mikrofon</option>';
+    devs.filter(d=>d.kind==="audioinput").forEach((d,i)=>{
+      const o=document.createElement("option"); o.value=d.deviceId;
+      o.textContent=d.label||("Mikrofon "+(i+1)); sel.appendChild(o);
+    });
+    sel.value=cur;
+  }catch(e){/* brak dostępu */}
+}
+function getInputConstraints(naturalInput=usesNaturalInput()){
+  return {echoCancellation:!naturalInput,noiseSuppression:naturalInput?false:$("nsCheck").checked,autoGainControl:false};
+}
+async function getMicStream(){
+  const devId=$("deviceSelect").value;
+  const base=getInputConstraints();
+  try{
+    return await navigator.mediaDevices.getUserMedia({audio:{...base,deviceId:devId?{exact:devId}:undefined}});
+  }catch(e){
+    if(e&&e.name==="OverconstrainedError"&&devId) return await navigator.mediaDevices.getUserMedia({audio:base});
+    throw e;
+  }
+}
+async function applyMicConstraints(naturalInput=usesNaturalInput()){
+  const track=stream?.getAudioTracks?.()[0];
+  if(!track?.applyConstraints) return;
+  try{await track.applyConstraints(getInputConstraints(naturalInput));runDiagnostics();}
+  catch(e){
+    console.warn("Przeglądarka nie przyjęła ustawień wejścia dla profilu",e);
+    toast("Tor audio MicStudio przełączono, ale ustawienia wejścia przeglądarki wymagają ponownego uruchomienia mikrofonu.");
+  }
+}
+function showMicError(name,message){
+  const inFrame=window.self!==window.top;
+  let text="";
+  if(name==="NotAllowedError"||name==="PermissionDeniedError") text="⛔ Przeglądarka zablokowała mikrofon. Kliknij kłódkę 🔒 przy adresie strony → Ustawienia witryny → Mikrofon: Zezwól, a potem odśwież. Sprawdź też uprawnienia mikrofonu dla Chrome/Edge w ustawieniach prywatności Windows.";
+  else if(name==="NotFoundError"||name==="DevicesNotFoundError") text="🔌 Nie znaleziono mikrofonu. Sprawdź, czy FIFINE Q6 jest podłączony i widoczny w Windows: Ustawienia → System → Dźwięk.";
+  else if(name==="NotReadableError"||name==="TrackStartError") text="🔒 Mikrofon jest zajęty lub niedostępny. Zamknij Discord, OBS, Zoom i inne aplikacje korzystające z mikrofonu, a potem spróbuj ponownie.";
+  else if(name==="OverconstrainedError"||name==="ConstraintNotSatisfiedError") text="🎛️ Wybrane wejście nie jest dostępne. Wybierz „Domyślny mikrofon” z listy i ponów próbę.";
+  else if(name==="SecurityError") text="🔐 Mikrofon wymaga HTTPS i otwarcia strony bezpośrednio w karcie przeglądarki.";
+  else if(name==="AudioSetupError") text="✅ Zgoda na mikrofon została przyznana, ale wystąpił błąd uruchamiania przetwarzania audio"+(message?" ("+message+")":"")+". Odśwież stronę i spróbuj ponownie.";
+  else text="⚠️ Nie udało się uruchomić mikrofonu ("+(name||"błąd")+")"+(message?": "+message:"")+".";
+  if(inFrame) text+=" Jesteś w ramce podglądu — otwórz stronę w nowej karcie.";
+  toast(text);
+  const c=$("coach"); c.className="coach bad"; c.textContent=text;
+  const d=$("diagBox"); if(d) d.textContent=text;
+}
+async function startMic(){
+  if(isLive) return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showMicError("SecurityError","");return;}
+  let permissionGranted=false;
+  try{
+    stream=await getMicStream();
+    permissionGranted=true;
+    buildGraph(stream);
+    isLive=true; updateLiveUI(true);
+    await refreshDevices();
+    toast("Mikrofon włączony 🎉");
+    runDiagnostics();
+  }catch(e){
+    console.error(e);
+    if(permissionGranted){
+      // Dostęp jest przyznany — nie pokazuj mylącego komunikatu o odmowie.
+      stream?.getTracks().forEach(t=>t.stop()); stream=null;
+      if(gateTimer){clearInterval(gateTimer);gateTimer=null;}
+      if(actx){actx.close().catch(()=>{});actx=null;nodes={};}
+      showMicError("AudioSetupError",e.message||"");
+    }else showMicError(e.name||"Error",e.message||"");
+  }
+}
+function startDemo(){
+  if(isLive) return;
+  // syntetyczny „głos" — oscylator z modulacją amplitudy, żeby dało się testować bez mikrofonu
+  const ctx=new AudioContext();
+  const osc=ctx.createOscillator(); osc.type="sawtooth"; osc.frequency.value=115;
+  const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=900;
+  const g=ctx.createGain(); g.gain.value=0.0;
+  const lfo=ctx.createOscillator(); lfo.frequency.value=3.2;
+  const lfoG=ctx.createGain(); lfoG.gain.value=0.25;
+  lfo.connect(lfoG); lfoG.connect(g.gain); g.gain.value=0.25;
+  osc.connect(lp); lp.connect(g); osc.start(); lfo.start();
+  demoNodes={osc,lfo};
+  // podepnij demo przez MediaStreamDestination (strumień działa między kontekstami)
+  const dest=ctx.createMediaStreamDestination(); g.connect(dest);
+  buildGraph(dest.stream);
+  isLive=true; updateLiveUI(true);
+  toast("Tryb demo — syntetyczny głos. Włącz prawdziwy mikrofon, żeby usłyszeć siebie.");
+}
+function stopAll(){
+  isLive=false;
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  if(demoNodes){try{demoNodes.osc.stop();demoNodes.lfo.stop();}catch(e){} demoNodes=null;}
+  if($("pitchCorrectionCheck").checked){$("pitchCorrectionCheck").checked=false;disablePitchCorrection();resetPitchDetection();}
+  if(gateTimer){clearInterval(gateTimer);gateTimer=null;}
+  if(actx){actx.close().catch(()=>{});actx=null;nodes={};}
+  updateLiveUI(false);
+}
+function updateLiveUI(live){
+  document.body.dataset.live=live?"true":"false";
+  $("startBtn").textContent=live?"Wyłącz mikrofon":"Włącz mikrofon";
+  $("startBtn").className="btn "+(live?"btn-danger":"btn-primary");
+  $("demoBtn").disabled=live; $("recBtn").disabled=!live;
+  const b=$("statusBadge");
+  b.textContent=live?"Mikrofon aktywny":"Nie podłączono";
+  b.className="badge"+(live?" live":"");
+  if(!live){$("levelFill").style.width="0%";$("coach").textContent="Włącz mikrofon, aby zobaczyć poziom sygnału i wskazówki.";}
+  syncPitchCorrectionUI();
+}
+$("startBtn").onclick=()=>{isLive?stopAll():startMic();};
+$("demoBtn").onclick=startDemo;
+$("monitorCheck").onchange=e=>{if(nodes.monitorGain)nodes.monitorGain.gain.value=e.target.checked?+$("sMon").value/100:0;};
+$("nsCheck").addEventListener("change",()=>{
+  savedNoiseSuppression=$("nsCheck").checked;
+  if(isLive)applyMicConstraints();
+});
+
+/* ============ NAGRYWANIE ============ */
+function pcmWav(audioBuffer){
+  const channels=Math.min(audioBuffer.numberOfChannels,2),frames=audioBuffer.length;
+  const bytesPerSample=2,blockAlign=channels*bytesPerSample;
+  const out=new ArrayBuffer(44+frames*blockAlign),view=new DataView(out);
+  const write=(offset,text)=>{for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i));};
+  write(0,"RIFF");view.setUint32(4,36+frames*blockAlign,true);write(8,"WAVE");write(12,"fmt ");
+  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);
+  view.setUint32(24,audioBuffer.sampleRate,true);view.setUint32(28,audioBuffer.sampleRate*blockAlign,true);
+  view.setUint16(32,blockAlign,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,frames*blockAlign,true);
+  const data=Array.from({length:channels},(_,i)=>audioBuffer.getChannelData(i));let offset=44;
+  for(let i=0;i<frames;i++)for(let ch=0;ch<channels;ch++){
+    const sample=Math.max(-1,Math.min(1,data[ch][i]));view.setInt16(offset,sample<0?sample*0x8000:sample*0x7fff,true);offset+=2;
+  }
+  return new Blob([out],{type:"audio/wav"});
+}
+async function downloadWav(key){
+  const blob=lastBlobs[key];if(!blob)return;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const decoded=await ctx.decodeAudioData(await blob.arrayBuffer());
+    const wav=pcmWav(decoded);await ctx.close();
+    const url=URL.createObjectURL(wav),a=document.createElement("a");
+    a.href=url;a.download="micstudio-"+key+".wav";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }catch(e){console.error(e);toast("Nie udało się przygotować WAV. Pobierz wersję WebM.");}
+}
+function showRecordings(){
+  const box=$("recResults");box.innerHTML="";
+  [["proc","Przetworzony · MicStudio"],["raw","Surowy · bez obróbki"]].forEach(([key,label])=>{
+    const blob=lastBlobs[key];if(!blob)return;
+    const url=URL.createObjectURL(blob),card=document.createElement("div");
+    const title=document.createElement("b");title.textContent=label;card.appendChild(title);
+    const player=document.createElement("audio");player.controls=true;player.src=url;card.appendChild(player);
+    const links=document.createElement("div");links.className="download-row";
+    const webm=document.createElement("a");webm.href=url;webm.download="micstudio-"+key+".webm";webm.className="download";webm.textContent="WebM";links.appendChild(webm);
+    const wav=document.createElement("button");wav.type="button";wav.className="download wav-download";wav.textContent="Pobierz WAV";wav.onclick=()=>downloadWav(key);links.appendChild(wav);
+    card.appendChild(links);box.appendChild(card);
+  });
+  $("playTestBtn").disabled=!lastBlobs.proc&&!lastBlobs.raw;
+}
+$("recBtn").onclick=()=>{
+  if(!isLive)return;
+  if(recorders.length){
+    recorders.forEach(r=>{try{if(r.state!=="inactive")r.stop();}catch(e){}});
+    recorders=[];clearInterval(recTimer);
+    $("recBtn").textContent="Nagraj ponownie";$("recStatus").textContent="Gotowe. Odsłuchaj wersje i pobierz WAV lub WebM.";
+    return;
+  }
+  lastBlobs={proc:null,raw:null};recChunks={proc:[],raw:[]};recStart=Date.now();
+  $("playTestBtn").disabled=true;$("recResults").innerHTML="";
+  const mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"audio/webm";
+  const mk=(stream,key)=>{
+    const recorder=new MediaRecorder(stream,{mimeType:mime});
+    recorder.ondataavailable=e=>{if(e.data.size)recChunks[key].push(e.data);};
+    recorder.onstop=()=>{lastBlobs[key]=new Blob(recChunks[key],{type:mime});if(lastBlobs.proc&&lastBlobs.raw)showRecordings();};
+    return recorder;
+  };
+  recorders=[mk(nodes.streamDest.stream,"proc"),mk(nodes.rawStreamDest.stream,"raw")];
+  recorders.forEach(r=>r.start(200));
+  $("recBtn").textContent="Zatrzymaj nagranie";
+  $("recStatus").textContent="Nagrywam… 0 s";
+  recTimer=setInterval(()=>{$("recStatus").textContent="Nagrywam… "+Math.round((Date.now()-recStart)/1000)+" s";},250);
+};
+$("playTestBtn").onclick=()=>{
+  if(!lastBlobs.proc&&!lastBlobs.raw){toast("Najpierw nagraj krótki test.");return;}
+  showRecordings();
+};
+
+/* ============ ZAPIS / RESET ============ */
+$("saveBtn").onclick=()=>{localStorage.setItem("micstudio-custom",JSON.stringify(readState()));toast("💾 Twoje ustawienia zapisane.");};
+$("resetBtn").onclick=()=>{localStorage.removeItem("micstudio-custom");applyPreset("discordStudio");toast("Przywrócono: Studio · czysty sygnał.");};
+
+/* ============ KREATOR (WIZARD) ============ */
+const wizBody=$("wizBody");
+function openWizard(){$("wizardOverlay").classList.add("open");wizStep=0;renderWiz();}
+function closeWizard(){$("wizardOverlay").classList.remove("open");}
+$("wizardBtn").onclick=openWizard;
+$("wizBack").onclick=()=>{if(wizStep>0){wizStep--;renderWiz();}};
+$("wizNext").onclick=()=>{
+  if(wizStep===0){ if(!isLive){toast("Najpierw włącz mikrofon (lub tryb demo).");return;} wizStep=1;calibSamples=[];renderWiz();return;}
+  if(wizStep===1){ wizStep=2;renderWiz();return;}
+  if(wizStep===2){ wizStep=3;renderWiz();return;}
+  if(wizStep===3){ applyPreset(wizChoice); closeWizard(); toast("✨ Gotowe! Preset: "+PRESETS[wizChoice].name); return;}
+};
+function renderWiz(){
+  document.querySelectorAll("#wizSteps span").forEach((s,i)=>s.classList.toggle("done",i<=wizStep));
+  $("wizBack").style.visibility=wizStep===0?"hidden":"visible";
+  $("wizNext").textContent=wizStep===3?"Zastosuj preset ✨":"Dalej →";
+  if(wizStep===0){
+    wizBody.innerHTML=`<h4 style="margin-bottom:8px">Krok 1/4 — Sprawdź mikrofon</h4>
+    <p style="color:var(--muted);font-size:14px;line-height:1.6">Usiądź 10–15 cm od FIFINE Q6, załóż słuchawki i powiedz na głos: <i>„Test, raz, dwa, trzy — MicStudio działa świetnie"</i>. Jeśli jeszcze nie włączyłeś mikrofonu, kliknij <b>Zamknij</b> i włącz go w panelu po lewej.</p>
+    <div class="calib-box"><div class="big">${isLive?"🟢":"⚪"}</div><div>${isLive?"Mikrofon działa — idziemy dalej!":"Mikrofon nie jest włączony"}</div></div>`;
+  }else if(wizStep===1){
+    wizBody.innerHTML=`<h4 style="margin-bottom:8px">Krok 2/4 — Kalibracja głośności</h4>
+    <p style="color:var(--muted);font-size:14px;line-height:1.6">Mów normalnie przez 3 sekundy — MicStudio zmierzy Twój głos i <b>samo ustawi wzmocnienie</b> pod FIFINE Q6.</p>
+    <div class="calib-box"><div class="big" id="calibVal">🎙️</div><div id="calibMsg">Słucham… mów teraz</div></div>`;
+    calibSamples=[];
+  }else if(wizStep===2){
+    wizBody.innerHTML=`<h4 style="margin-bottom:8px">Krok 3/4 — Do czego będziesz używać?</h4>
+    <div class="wiz-presets">${Object.entries(PRESETS).filter(([k])=>k!=="fifine").map(([k,p])=>`<button data-k="${k}" class="${k===wizChoice?"sel":""}">${p.ico} <b>${p.name}</b><br><small style="color:var(--muted)">${p.desc}</small></button>`).join("")}</div>`;
+    wizBody.querySelectorAll("button").forEach(b=>b.onclick=()=>{wizChoice=b.dataset.k;renderWiz();});
+  }else{
+    wizBody.innerHTML=`<h4 style="margin-bottom:8px">Krok 4/4 — Porównaj i gotowe!</h4>
+    <p style="color:var(--muted);font-size:14px;line-height:1.6">Wybraliśmy preset <b style="color:var(--text)">${PRESETS[wizChoice].name}</b>. Po zamknięciu przełączaj <b>A/B</b> w trakcie mówienia i nagraj test, żeby usłyszeć różnicę.</p>
+    <div class="calib-box"><div class="big">✨</div><div>Twój FIFINE Q6 jest gotowy do studia</div></div>`;
+  }
+}
+function finishCalibration(){
+  const avg=calibSamples.reduce((a,b)=>a+b,0)/calibSamples.length;
+  const cur=+$("sGain").value;
+  const target=Math.round(Math.max(-6,Math.min(28,cur+(-18-avg))));
+  $("sGain").value=target; $("sGain").dispatchEvent(new Event("input"));
+  const el=$("calibVal"),msg=$("calibMsg");
+  if(el){el.textContent=(target>0?"+":"")+target+" dB";msg.textContent="Wzmocnienie ustawione automatycznie pod Twój głos ✅";}
+  toast("Kalibracja: wzmocnienie "+(target>0?"+":"")+target+" dB");
+}
+
+/* ============ DIAGNOSTYKA ============ */
+async function runDiagnostics(){
+  const box=$("diagBox"); if(!box) return;
+  const rows=[];
+  rows.push("🔐 HTTPS: "+(window.isSecureContext?"✅ tak":"❌ nie — mikrofon wymaga HTTPS"));
+  rows.push("🖼️ Ramka: "+(window.self!==window.top?"⚠️ tak — otwórz w nowej karcie":"✅ nie"));
+  rows.push("🎙️ API mikrofonu: "+(navigator.mediaDevices?.getUserMedia?"✅ dostępne":"❌ niedostępne"));
+  try{
+    const p=await navigator.permissions.query({name:"microphone"});
+    rows.push("🔑 Zgoda: "+p.state+(p.state==="denied"?" — zmień ustawienie przy kłódce 🔒 obok adresu strony":""));
+  }catch(e){rows.push("🔑 Status zgody: niedostępny w tej przeglądarce");}
+  try{
+    const devs=await navigator.mediaDevices.enumerateDevices();
+    const mics=devs.filter(d=>d.kind==="audioinput");
+    rows.push("🎧 Urządzenia wejściowe: "+mics.length+(mics.length?" — "+mics.map(m=>m.label||"mikrofon").join(", "):""));
+  }catch(e){rows.push("🎧 Nie można odczytać listy urządzeń");}
+  const track=stream?.getAudioTracks?.()[0];
+  if(track){
+    const settings=track.getSettings();
+    const state=v=>v===false?"wył.":v===true?"wł.":"brak danych";
+    rows.push("Filtr echa: "+state(settings.echoCancellation));
+    rows.push("Odszumianie wejścia: "+state(settings.noiseSuppression));
+    rows.push("Automatyczna regulacja gain: "+state(settings.autoGainControl));
+  }
+  if(actx){
+    const ms=v=>Number.isFinite(v)?(v*1000).toFixed(1)+" ms":"brak danych";
+    rows.push("AudioContext: "+actx.state+" · base latency "+ms(actx.baseLatency)+" · output latency "+ms(actx.outputLatency));
+  }
+  box.textContent=rows.join("\n");
+}
+$("diagBtn").onclick=runDiagnostics;
+
+/* ============ START ============ */
+const rgbToggle=$("rgbMode");
+const rgbMotionPref=window.matchMedia("(prefers-reduced-motion: reduce)");
+let rgbMotionOptIn=localStorage.getItem("micstudio-rgb-motion-optin")==="on";
+rgbToggle.checked=localStorage.getItem("micstudio-rgb")!=="off";
+function syncRgbMode(save=false){
+  document.body.classList.toggle("rgb-mode",rgbToggle.checked);
+  document.body.classList.toggle("rgb-motion-optin",rgbMotionOptIn);
+  const paused=rgbToggle.checked&&rgbMotionPref.matches&&!rgbMotionOptIn;
+  $("rgbModeStatus").textContent=rgbToggle.checked?(paused?"PAUZA":"ON"):"OFF";
+  rgbToggle.title=paused?"Kliknij, aby włączyć animację mimo systemowego ograniczenia ruchu":"Włącz lub wyłącz animowane tło RGB";
+  if(save)localStorage.setItem("micstudio-rgb",rgbToggle.checked?"on":"off");
+}
+syncRgbMode();
+rgbToggle.addEventListener("click",event=>{
+  // Jeśli system wstrzymał ruch, pierwszy klik na zaznaczony przełącznik staje się jawną zgodą na animację.
+  if(rgbToggle.checked&&rgbMotionPref.matches&&!rgbMotionOptIn){
+    event.preventDefault();rgbMotionOptIn=true;
+    localStorage.setItem("micstudio-rgb-motion-optin","on");syncRgbMode();
+  }
+});
+rgbToggle.addEventListener("change",()=>{
+  if(rgbToggle.checked&&rgbMotionPref.matches){rgbMotionOptIn=true;localStorage.setItem("micstudio-rgb-motion-optin","on");}
+  syncRgbMode(true);
+});
+rgbMotionPref.addEventListener?.("change",()=>syncRgbMode());
+document.querySelectorAll(".side-nav a").forEach(link=>link.addEventListener("click",()=>{
+  document.querySelectorAll(".side-nav a").forEach(item=>item.classList.toggle("active",item===link));
+}));
+buildPresets(); buildEQ(); bindControls();
+runDiagnostics();
+const saved=localStorage.getItem("micstudio-custom");
+if(saved){try{writeState(JSON.parse(saved));}catch(e){applyPreset("discordStudio");}}else{applyPreset("discordStudio");}
+if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){refreshDevices();}
+navigator.mediaDevices?.addEventListener?.("devicechange",refreshDevices);
+</script>
+</body>
+</html>

@@ -21,6 +21,9 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 - 🎧 Tryb demo bez mikrofonu (syntetyczny głos) — do testów interfejsu
 - 💾 Zapisywanie własnych ustawień (localStorage)
 
+### Wersja z cache-bustingiem
+Jeśli GitHub Pages lub przeglądarka nadal pokazuje starą wersję, otwórz bezpośrednio `https://rejson59.github.io/MicStudio/autotune.html` (build AT-v5).
+
 ### Jak uruchomić
 ```bash
 python3 -m http.server 8000
