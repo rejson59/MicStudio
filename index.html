@@ -3,289 +3,143 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MicStudio — Studio w 1 kliknięciu | FIFINE Q6</title>
+<title>MicStudio — panel mikrofonu | FIFINE Q6</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
-<style>
-:root{
-  --bg:#0b0e14; --bg2:#11151f; --card:#161b28; --card2:#1b2233; --line:#263049;
-  --text:#e8ecf4; --muted:#8b96ad; --accent:#7c5cff; --accent2:#00d4ff; --green:#22c55e; --red:#ef4444; --amber:#f59e0b;
-  --radius:16px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#2a1e5c33,transparent),radial-gradient(1000px 500px at 90% 0%,#003d5c33,transparent),var(--bg);color:var(--text);min-height:100vh}
-a{color:var(--accent2)}
-header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);background:#0b0e14cc;backdrop-filter:blur(10px);position:sticky;top:0;z-index:20;flex-wrap:wrap;gap:12px}
-.logo{display:flex;align-items:center;gap:12px}
-.logo-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:24px;box-shadow:0 8px 24px #7c5cff44}
-.logo h1{font-size:22px;letter-spacing:.3px}
-.logo h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.logo p{font-size:12px;color:var(--muted)}
-.badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.badge{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
-.badge b{color:var(--text)}
-.badge.live{border-color:#22c55e66;color:#86efac}
-.badge.live::before{content:"●";margin-right:6px;animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-main{max-width:1440px;margin:0 auto;padding:20px;display:grid;grid-template-columns:320px 1fr 340px;gap:16px}
-@media(max-width:1100px){main{grid-template-columns:1fr 1fr}}
-@media(max-width:720px){main{grid-template-columns:1fr}}
-.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-.card h2{font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px}
-.card h2::after{content:"";flex:1;height:1px;background:var(--line)}
-.btn{border:none;cursor:pointer;font-weight:700;border-radius:12px;padding:12px 16px;font-size:14px;transition:.15s;width:100%}
-.btn:active{transform:scale(.98)}
-.btn-primary{background:linear-gradient(135deg,var(--accent),#5b3df0);color:#fff;box-shadow:0 8px 20px #7c5cff33}
-.btn-primary:hover{filter:brightness(1.15)}
-.btn-primary:disabled{opacity:.5;cursor:not-allowed}
-.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
-.btn-ghost:hover{border-color:var(--accent)}
-.btn-danger{background:#7f1d1d;color:#fecaca;border:1px solid #ef444466}
-.btn-sm{padding:8px 12px;font-size:13px;width:auto}
-.row{display:flex;gap:8px;align-items:center}
-.row>*{flex:1}
-select,input[type=text]{width:100%;background:#0d1119;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;outline:none}
-select:focus{border-color:var(--accent)}
-label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;margin-top:10px}
-.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.preset{border:1px solid var(--line);background:#0d1119;border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:var(--text);transition:.15s}
-.preset:hover{border-color:var(--accent);transform:translateY(-1px)}
-.preset.active{border-color:var(--accent);background:#7c5cff22;box-shadow:0 0 0 1px var(--accent)}
-.preset .ico{font-size:20px}
-.preset b{display:block;font-size:13px;margin:4px 0 2px}
-.preset small{color:var(--muted);font-size:11px;line-height:1.3;display:block}
-canvas#viz{width:100%;height:220px;background:#070a10;border:1px solid var(--line);border-radius:12px;display:block}
-.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.meter{background:#0d1119;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
-.meter b{font-size:18px;display:block;font-variant-numeric:tabular-nums}
-.meter small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
-.meter.warn b{color:var(--amber)} .meter.bad b{color:var(--red)} .meter.good b{color:var(--green)}
-.levelbar{height:10px;background:#0d1119;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:12px;position:relative}
-.levelbar>div{height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--amber) 75%,var(--red));transition:width .05s}
-.levelbar::after{content:"";position:absolute;left:75%;top:0;bottom:0;width:2px;background:#ffffff55}
-.coach{background:#0d1119;border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.5}
-.coach b{color:var(--accent2)}
-.coach.warn{border-left-color:var(--amber)} .coach.bad{border-left-color:var(--red)} .coach.good{border-left-color:var(--green)}
-.slider-row{margin-bottom:14px}
-.slider-row .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
-.slider-row .top span:last-child{color:var(--accent2);font-variant-numeric:tabular-nums;font-weight:700}
-input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:pointer}
-.eq-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.eq-band{text-align:center}
-.eq-band small{color:var(--muted);font-size:11px}
-.eq-band input[type=range]{writing-mode:vertical-lr;direction:rtl;height:110px;width:100%}
-.eq-band b{font-size:12px;color:var(--accent2);display:block}
-.section-title{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:18px 0 10px}
-.tip{background:#0d1119;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:#c6cede;margin-bottom:8px}
-.tip b{color:#fff}
-.ab-toggle{display:flex;background:#0d1119;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
-.ab-toggle button{flex:1;border:none;background:transparent;color:var(--muted);padding:10px;border-radius:9px;font-weight:700;cursor:pointer;font-size:13px}
-.ab-toggle button.active{background:linear-gradient(135deg,var(--accent),#5b3df0);color:#fff}
-.rec-status{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;min-height:18px}
-.rec-status .dot{color:var(--red);animation:pulse 1s infinite}
-audio{width:100%;margin-top:8px;height:36px}
-.download{display:inline-block;margin-top:6px;font-size:13px}
-footer{max-width:1440px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:13px;line-height:1.6}
-footer .card{font-size:13px}
-/* Wizard */
-.modal-overlay{position:fixed;inset:0;background:#000000aa;backdrop-filter:blur(6px);display:none;place-items:center;z-index:50;padding:16px}
-.modal-overlay.open{display:grid}
-.modal{background:var(--card2);border:1px solid var(--line);border-radius:20px;max-width:560px;width:100%;padding:28px;max-height:90vh;overflow:auto}
-.modal h3{font-size:20px;margin-bottom:6px}
-.modal .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
-.steps{display:flex;gap:6px;margin-bottom:20px}
-.steps span{flex:1;height:6px;border-radius:99px;background:var(--line)}
-.steps span.done{background:linear-gradient(90deg,var(--accent),var(--accent2))}
-.wiz-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.wiz-presets button{border:1px solid var(--line);background:#0d1119;color:var(--text);border-radius:12px;padding:14px;cursor:pointer;text-align:left;font-size:14px}
-.wiz-presets button.sel{border-color:var(--accent);background:#7c5cff22}
-.calib-box{background:#0d1119;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;margin:12px 0}
-.calib-box .big{font-size:32px;font-weight:800}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card2);border:1px solid var(--accent);color:var(--text);padding:12px 20px;border-radius:12px;z-index:60;transition:.3s;font-size:14px;box-shadow:0 10px 30px #0008}
-.toast.show{transform:translateX(-50%) translateY(0)}
-.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
-.kbd{background:#0d1119;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:12px}
-/* MicStudio — restrained studio console */
-:root{
-  --bg:#111210;--bg2:#171815;--card:#1b1c19;--card2:#20211d;--line:#30312b;
-  --text:#efefe8;--muted:#a2a398;--accent:#b4d47a;--accent2:#d0dfaa;
-  --green:#a9ce73;--red:#e27769;--amber:#d9b36c;--radius:11px;
-}
-body{background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.005em}
-a{color:var(--accent2)}
-header{position:relative;background:var(--bg);backdrop-filter:none;border-color:var(--line);padding:18px clamp(18px,3vw,42px)}
-.logo{gap:12px}.logo-icon{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#1a1b17;box-shadow:none;font-size:0}
-.logo-icon::after{content:"M";font-size:16px;font-weight:800;letter-spacing:-.06em}
-.logo h1{font-size:20px;letter-spacing:-.04em}.logo h1 span{color:var(--text);background:none}
-.logo p{font-size:12px;letter-spacing:.01em;color:var(--muted)}
-.badges{gap:7px}.badge{background:transparent;border-color:var(--line);border-radius:7px;padding:6px 9px;font-size:11px}
-.badge.live{color:var(--accent);border-color:#53683a}.badge.live::before{color:var(--accent)}
-main{max-width:1580px;padding:24px clamp(18px,3vw,42px) 30px;grid-template-columns:minmax(250px, .78fr) minmax(400px,1.45fr) minmax(290px,1fr);gap:12px;align-items:start}
-main>div{gap:12px!important;min-width:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:none}
-.card h2{font-size:12px;font-weight:650;text-transform:none;letter-spacing:.01em;color:var(--text);margin-bottom:16px;gap:0}
-.card h2::after{display:none}
-.btn{border-radius:8px;font-weight:600;transition:background .16s,border-color .16s,color .16s,transform .16s;box-shadow:none}
-.btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--accent);color:#191b15}.btn-primary:hover{background:#c5df91;filter:none}
-.btn-primary:disabled{background:#5a5c52;color:#a6a79d;opacity:.7}
-.btn-ghost{background:#242520;color:var(--text);border:1px solid #3b3c35}.btn-ghost:hover{border-color:#747769;background:#2b2c26}
-.btn-danger{background:#3a2723;color:#f0b3a8;border:1px solid #694039}.btn-sm{border-radius:7px}
-select,input[type=text]{background:#151613;border-color:#393a34;border-radius:7px;color:var(--text)}
-select:focus{border-color:var(--accent)}
-label.chk{color:#c2c3b9}input[type=checkbox]{accent-color:var(--accent)}
-.presets{gap:6px}.preset{background:#171815;border-color:#353630;border-radius:8px;padding:10px;min-height:74px}
-.preset:hover{border-color:#717766;transform:none}.preset.active{border-color:var(--accent);background:#b4d47a12;box-shadow:inset 2px 0 var(--accent)}
-.preset .ico{display:none}.preset b{font-size:12px;margin:0 0 4px}.preset small{font-size:10px;line-height:1.4}
-canvas#viz{height:250px;background:#121310;border-color:#353630;border-radius:8px}
-.meters{gap:6px;margin-top:10px}.meter{background:transparent;border:0;border-left:1px solid var(--line);border-radius:0;padding:5px 9px;text-align:left}.meter:first-child{border-left:0;padding-left:0}
-.meter b{font-size:16px;font-weight:600}.meter small{font-size:9px;letter-spacing:.08em}
-.levelbar{height:5px;border:0;background:#30312b;margin-top:10px}.levelbar>div{background:var(--accent)}.levelbar::after{background:#77786c}
-.coach{background:#171815;border:1px solid #353630;border-left:2px solid #6a6c61;border-radius:7px;margin-top:13px;padding:10px 12px;font-size:12px;color:#d6d7ce}.coach b{color:var(--accent2)}
-.coach.warn{border-left-color:var(--amber)}.coach.bad{border-left-color:var(--red)}.coach.good{border-left-color:var(--accent)}
-.slider-row{margin-bottom:16px}.slider-row .top{font-size:12px;color:#d9dacf}.slider-row .top span:last-child{color:var(--accent);font-weight:600}
-input[type=range]{accent-color:var(--accent)}
-.eq-grid{gap:0 12px}.eq-band small{font-size:10px}.eq-band b{color:var(--accent);font-weight:600}
-.section-title{font-size:10px;letter-spacing:.08em}.tip{background:#171815;border-color:#353630;border-radius:7px;color:#c2c3b9;font-size:12px;padding:9px 10px}.tip b{color:var(--text)}
-.ab-toggle{background:#141512;border-color:#373831;border-radius:8px}.ab-toggle button{border-radius:6px;color:var(--muted);font-weight:600}.ab-toggle button.active{background:#35372f;color:var(--text)}
-.rec-status{font-size:12px}audio{height:34px}.download{color:var(--accent);font-size:12px}
-footer{max-width:1580px;padding:0 clamp(18px,3vw,42px) 30px;font-size:12px}footer .card{background:transparent;padding:12px 0;border:0;border-top:1px solid var(--line);border-radius:0}
-.modal-overlay{background:#080906d9;backdrop-filter:blur(3px)}.modal{background:#1b1c19;border-color:#3a3b34;border-radius:12px;padding:24px}.steps span.done{background:var(--accent)}
-.wiz-presets button{background:#171815;border-radius:8px}.wiz-presets button.sel{border-color:var(--accent);background:#b4d47a12}.calib-box{background:#171815;border-color:#353630;border-radius:8px}
-.toast{background:#272822;border:1px solid #55574c;border-radius:8px;box-shadow:0 8px 24px #0005}
-.hint{font-size:11px}.kbd{background:#22231e;border-color:#3c3d35}
-#diagBox{font-size:11px;color:var(--muted)}
-#recResults{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#recResults>div{min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px;background:#171815}#recResults b{font-size:11px!important;font-weight:600;color:#d8d9cf}.download-row{display:flex;gap:12px;align-items:center;margin-top:5px}.wav-download{padding:0;border:0;background:none;cursor:pointer;font:inherit}#recResults .download{display:inline-block;margin-top:0}
-@media(max-width:1120px){main{grid-template-columns:minmax(230px,.8fr) minmax(360px,1.3fr)}main>div:last-child{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1fr;align-items:start}main>div:last-child>section:last-child{display:none}}
-@media(max-width:720px){header{padding:14px 16px}.badges .badge:not(#statusBadge){display:none}main{padding:14px 12px 22px;grid-template-columns:1fr;gap:10px}main>div{gap:10px!important}main>div:last-child{grid-column:auto;display:flex!important}canvas#viz{height:190px}.meters{grid-template-columns:repeat(2,1fr)}.meter:nth-child(3){border-left:0;padding-left:0}#recResults{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-
-<header>
-  <div class="logo">
-    <div class="logo-icon" aria-hidden="true"></div>
-    <div>
-      <h1>Mic<span>Studio</span></h1>
-      <p>Prosty panel do ustawienia mikrofonu</p>
-    </div>
-  </div>
-  <div class="badges">
-    <span class="badge">FIFINE Q6</span>
-    <span class="badge">Przeglądarka · Windows</span>
-    <span class="badge" id="statusBadge">Nie podłączono</span>
-  </div>
-</header>
-
-<main>
-  <!-- LEWA KOLUMNA -->
-  <div style="display:flex;flex-direction:column;gap:16px">
-    <section class="card">
-      <h2>Wejście audio</h2>
-      <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">Wybierz urządzenie</label>
+<div id="iframeBanner">
+  <span>Podgląd w ramce nie obsługuje mikrofonu.</span>
+  <button onclick="window.open(location.href,'_blank')">Otwórz stronę w nowej karcie</button>
+</div>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Panel MicStudio">
+    <a class="brand" href="#studio" aria-label="MicStudio — strona główna">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span><span class="brand-name">MicStudio</span><span class="brand-sub">Konsola mikrofonu</span></span>
+    </a>
+    <nav class="side-nav" aria-label="Nawigacja">
+      <a class="active" href="#studio"><span class="nav-mark">◉</span>Studio</a>
+      <a href="#eqSection"><span class="nav-mark">≋</span>Korektor</a>
+      <a href="#recording"><span class="nav-mark">↗</span>Nagranie testowe</a>
+    </nav>
+    <div class="select-wrap">
+      <label for="deviceSelect">Źródło wejścia</label>
       <select id="deviceSelect"><option value="">Domyślny mikrofon</option></select>
-      <div style="height:10px"></div>
+    </div>
+    <div class="side-actions">
       <button class="btn btn-primary" id="startBtn">Włącz mikrofon</button>
-      <div style="height:8px"></div>
-      <button class="btn btn-ghost" id="demoBtn">Tryb demonstracyjny</button>
-      <div style="height:8px"></div>
-      <button class="btn btn-ghost" id="wizardBtn">Kreator ustawień · 5 min</button>
-      <label class="chk"><input type="checkbox" id="nsCheck" checked> Wbudowane odszumianie przeglądarki</label>
-      <label class="chk"><input type="checkbox" id="monitorCheck" checked> Podgląd na słuchawkach (monitor)</label>
-      <p class="hint">⚠️ Używaj <b>słuchawek</b>, inaczej usłyszysz sprzężenie. Przeglądarka poprosi o zgodę na mikrofon — kliknij <b>Zezwól</b>.</p>
-      <div style="height:10px"></div>
-      <button class="btn btn-ghost btn-sm" id="diagBtn" style="width:100%">Diagnostyka mikrofonu</button>
-      <div class="tip" id="diagBox" style="margin-top:10px;white-space:pre-line">Kliknij „Diagnostyka", jeśli mikrofon nie rusza — pokaże dokładną przyczynę.</div>
-    </section>
-
-    <section class="card">
-      <h2>Profile dźwięku</h2>
-      <div class="presets" id="presetGrid"></div>
-      <div style="height:10px"></div>
-      <div class="row">
-        <button class="btn btn-ghost btn-sm" id="saveBtn">💾 Zapisz profil</button>
-        <button class="btn btn-ghost btn-sm" id="resetBtn">Resetuj</button>
+      <button class="btn btn-secondary" id="demoBtn">Demo · bez wejścia</button>
+      <button class="btn btn-secondary" id="wizardBtn">Kreator ustawień</button>
+    </div>
+    <section class="side-group" id="profile" aria-labelledby="profileTitle">
+      <div class="side-group-head"><h2 class="side-label" id="profileTitle">Profil brzmienia</h2></div>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div class="side-save">
+        <button class="btn btn-secondary btn-small" id="saveBtn">Zapisz profil</button>
+        <button class="btn btn-secondary btn-small" id="resetBtn">Przywróć domyślne</button>
       </div>
     </section>
-
-    <section class="card">
-      <h2>Ustawienie mikrofonu</h2>
-      <div class="tip"><b>Odległość:</b> 10–15 cm od ust, lekko z boku (nie prosto w membranę).</div>
-      <div class="tip"><b>Gain na mikrofonie:</b> 70–80% (gałka z tyłu). Q6 jest cichy — potrzebuje mocnego wzmocnienia, dlatego preset ma +14 dB.</div>
-      <div class="tip"><b>Pop filtr:</b> obowiązkowy do podcastów i śpiewu — Q6 łapie „p" i „b" mocno.</div>
-      <div class="tip"><b>Tryb kardioidalny:</b> ustaw przód mikrofonu do siebie, tył do głośników / okna.</div>
-      <div class="tip"><b>Statyw:</b> nie stawiaj na biurku bez amortyzatora — Q6 przenosi drgania klawiatury.</div>
-    </section>
-  </div>
-
-  <!-- ŚRODKOWA KOLUMNA -->
-  <div style="display:flex;flex-direction:column;gap:16px">
-    <section class="card">
-      <h2>Poziom sygnału</h2>
-      <canvas id="viz" width="900" height="220"></canvas>
-      <div class="levelbar"><div id="levelFill"></div></div>
-      <div class="meters">
-        <div class="meter" id="mRms"><b>—</b><small>Poziom RMS</small></div>
-        <div class="meter" id="mPeak"><b>—</b><small>Peak</small></div>
-        <div class="meter" id="mNoise"><b>—</b><small>Szum tła</small></div>
-        <div class="meter" id="mGain"><b>+14 dB</b><small>Wzmocnienie</small></div>
+    <details class="side-settings" id="device-settings">
+      <summary>Ustawienia wejścia</summary>
+      <div class="settings-content">
+        <label class="chk"><input type="checkbox" id="nsCheck" checked> Odszumianie przeglądarki</label>
+        <label class="chk"><input type="checkbox" id="monitorCheck" checked> Odsłuch na słuchawkach</label>
+        <button class="btn btn-secondary btn-small" id="diagBtn">Diagnostyka mikrofonu</button>
+        <div id="diagBox">Diagnostyka: sprawdź dostępność mikrofonu i uprawnienia.</div>
       </div>
-      <div class="coach" id="coach">👋 Włącz mikrofon, a MicStudio od razu powie Ci, czy ustawienie jest dobre — jak trener w studio.</div>
-    </section>
+    </details>
+    <div class="side-note">Przetwarzanie działa lokalnie w przeglądarce. Do użycia efektów w Discordzie lub grach potrzebna będzie później wersja Windows.</div>
+  </aside>
 
-    <section class="card">
-      <h2>Porównanie sygnału</h2>
-      <div class="ab-toggle">
-        <button id="abRaw">A · Bez obróbki</button>
-        <button id="abProc" class="active">B · MicStudio</button>
+  <main class="app-main" id="studio">
+    <div class="topbar">
+      <div class="crumb">MicStudio <span aria-hidden="true">/</span> Studio</div>
+      <div class="topbar-right">
+        <span class="badge">FIFINE Q6 · USB</span>
+        <span class="badge">Przetwarzanie lokalne</span>
+        <span class="badge" id="statusBadge">Nie podłączono</span>
       </div>
-      <p class="hint">Przełączaj w trakcie mówienia, żeby usłyszeć różnicę. Tryb B to pełny łańcuch: EQ → kompresor → bramka → limiter.</p>
-    </section>
-
-    <section class="card">
-      <h2>Nagranie testowe</h2>
-      <div class="row">
-        <button class="btn btn-danger" id="recBtn" disabled>Nagraj test</button>
-        <button class="btn btn-ghost" id="playTestBtn" disabled>Odtwórz test</button>
+    </div>
+    <section class="page-heading">
+      <div>
+        <div class="eyebrow">PRZESTRZEŃ ROBOCZA</div>
+        <h1>Studio</h1>
+        <p>Ustaw brzmienie, sprawdź poziom i porównaj efekt przed nagraniem.</p>
       </div>
-      <div class="rec-status" id="recStatus">Nagraj 5–10 sekund mówienia i porównaj jakość.</div>
-      <div id="recResults"></div>
-    </section>
-  </div>
-
-  <!-- PRAWA KOLUMNA -->
-  <div style="display:flex;flex-direction:column;gap:16px">
-    <section class="card">
-      <h2>Dynamika</h2>
-      <div class="slider-row"><div class="top"><span>Wzmocnienie wejścia</span><span id="vGain">+14 dB</span></div><input type="range" id="sGain" min="-12" max="30" step="1" value="14"></div>
-      <div class="slider-row"><div class="top"><span>Bramka szumów</span><span id="vGate">-42 dB</span></div><input type="range" id="sGate" min="-60" max="-20" step="1" value="-42"></div>
-      <div class="slider-row"><div class="top"><span>Kompresor · próg</span><span id="vCompT">-20 dB</span></div><input type="range" id="sCompT" min="-40" max="0" step="1" value="-20"></div>
-      <div class="slider-row"><div class="top"><span>Kompresor · siła</span><span id="vCompR">3.0 : 1</span></div><input type="range" id="sCompR" min="1" max="10" step="0.5" value="3"></div>
-      <div class="slider-row"><div class="top"><span>Limiter · ochrona przed przesterem</span><span id="vLim">-3 dB</span></div><input type="range" id="sLim" min="-12" max="0" step="1" value="-3"></div>
-      <div class="slider-row"><div class="top"><span>Głośność odsłuchu</span><span id="vMon">80%</span></div><input type="range" id="sMon" min="0" max="100" step="1" value="80"></div>
+      <div class="local-note">Sesja pozostaje na tym urządzeniu</div>
     </section>
 
-    <section class="card">
-      <h2>Korektor · 5 pasm</h2>
-      <div class="eq-grid" id="eqGrid"></div>
-      <p class="hint">Wskazówka: suwaki w górę = więcej danego zakresu. Do głosu najważniejsze to 100 Hz (ciepło), 250 Hz (pełnia) i 3,5 kHz (klarowność).</p>
-    </section>
+    <div class="studio-grid">
+      <div class="workspace">
+        <section class="panel" id="levels" aria-labelledby="signalTitle">
+          <div class="panel-head">
+            <div><h2 class="panel-title" id="signalTitle">Sygnał wejściowy</h2><p class="panel-subtitle">Mów normalnie, by sprawdzić poziom i zapas przed przesterem.</p></div>
+            <span class="eyebrow">MONITOR</span>
+          </div>
+          <div class="visualizer">
+            <canvas id="viz" width="900" height="244" aria-label="Wizualizacja sygnału audio"></canvas>
+            <div class="visualizer-empty" aria-hidden="true"><div class="empty-line"></div><strong>Brak aktywnego sygnału</strong><span>Włącz mikrofon, aby rozpocząć podgląd</span></div>
+          </div>
+          <div class="levelbar"><div id="levelFill"></div></div>
+          <div class="meters">
+            <div class="meter" id="mRms"><b>—</b><small>Średni poziom</small></div>
+            <div class="meter" id="mPeak"><b>—</b><small>Szczyt</small></div>
+            <div class="meter" id="mNoise"><b>—</b><small>Szum tła</small></div>
+            <div class="meter" id="mGain"><b>+14 dB</b><small>Wzmocnienie</small></div>
+          </div>
+          <div class="coach" id="coach">Włącz mikrofon, aby zobaczyć poziom sygnału i wskazówki.</div>
+        </section>
 
-    <section class="card">
-      <h2>W skrócie</h2>
-      <div class="tip">1. Włącz mikrofon i załóż słuchawki.<br>2. Wybierz preset pod swój cel.<br>3. Mów normalnie i patrz na <b>AI Coach</b>.<br>4. Nagraj test i porównaj A/B.<br>5. Gotowe — w pełnej wersji ten dźwięk pójdzie do Discorda / OBS / gier jako wirtualny mikrofon.</div>
-    </section>
-  </div>
-</main>
+        <div class="sub-panels">
+          <section class="panel" aria-labelledby="compareTitle">
+            <div class="panel-head"><h2 class="panel-title" id="compareTitle">Porównanie A / B</h2></div>
+            <div class="ab-toggle">
+              <button id="abRaw">A · Bez obróbki</button>
+              <button id="abProc" class="active">B · MicStudio</button>
+            </div>
+            <p class="hint">Przełączaj w trakcie mówienia. B wykorzystuje aktywny profil i regulacje z prawego panelu.</p>
+          </section>
+          <section class="panel" id="recording" aria-labelledby="recordTitle">
+            <div class="panel-head"><div><h2 class="panel-title" id="recordTitle">Nagranie kontrolne</h2><p class="panel-subtitle">Zapisuje równolegle sygnał surowy i przetworzony.</p></div></div>
+            <div class="row">
+              <button class="btn btn-danger" id="recBtn" disabled>Nagraj test</button>
+              <button class="btn btn-secondary" id="playTestBtn" disabled>Odtwórz</button>
+            </div>
+            <div class="rec-status" id="recStatus">Nagraj kilka sekund mówienia, aby porównać wersje.</div>
+            <div id="recResults"></div>
+          </section>
+        </div>
+      </div>
 
-<footer>
-  <div class="card">
-    <b style="color:var(--text)">MicStudio — prototyp przeglądarkowy (Faza 1).</b>
-    Dźwięk przetwarzany jest w 100% lokalnie w Twojej przeglądarce (Web Audio API) — nic nie wysyłamy do internetu.
-    FIFINE Q6 to mikrofon dynamiczny: brzmi ciepło i dobrze tłumi tło, ale wymaga dużego wzmocnienia i bliskiego ustawienia — preset <b>„FIFINE Q6 — Studio"</b> jest pod niego dostrojony.
-    Następny krok: aplikacja desktopowa z wirtualnym mikrofonem systemowym (Windows WASAPI), żeby ten sam dźwięk działał w Discordzie, OBS, grach i Zoomie.
-  </div>
-</footer>
+      <aside class="control-rail" aria-label="Regulacja dźwięku">
+        <section class="panel" aria-labelledby="dynamicsTitle">
+          <div class="panel-head"><div><h2 class="panel-title" id="dynamicsTitle">Dynamika i poziom</h2><p class="panel-subtitle">Efekt zmienia się w czasie rzeczywistym.</p></div></div>
+          <div class="slider-row"><div class="top"><span>Wzmocnienie wejścia</span><span id="vGain">+14 dB</span></div><input type="range" id="sGain" min="-12" max="30" step="1" value="14" aria-label="Wzmocnienie wejścia"></div>
+          <div class="slider-row"><div class="top"><span>Bramka szumów</span><span id="vGate">-42 dB</span></div><input type="range" id="sGate" min="-60" max="-20" step="1" value="-42" aria-label="Próg bramki szumów"></div>
+          <div class="slider-row"><div class="top"><span>Próg kompresora</span><span id="vCompT">-20 dB</span></div><input type="range" id="sCompT" min="-40" max="0" step="1" value="-20" aria-label="Próg kompresora"></div>
+          <div class="slider-row"><div class="top"><span>Siła kompresji</span><span id="vCompR">3.0 : 1</span></div><input type="range" id="sCompR" min="1" max="10" step="0.5" value="3" aria-label="Siła kompresji"></div>
+          <div class="slider-row"><div class="top"><span>Ochrona szczytów</span><span id="vLim">-3 dB</span></div><input type="range" id="sLim" min="-12" max="0" step="1" value="-3" aria-label="Limiter"></div>
+          <div class="slider-row"><div class="top"><span>Głośność odsłuchu</span><span id="vMon">80%</span></div><input type="range" id="sMon" min="0" max="100" step="1" value="80" aria-label="Głośność odsłuchu"></div>
+        </section>
+        <section class="panel" id="eqSection" aria-labelledby="eqTitle">
+          <div class="panel-head"><div><h2 class="panel-title" id="eqTitle">Korektor</h2><p class="panel-subtitle">Pięć pasm do subtelnego kształtowania głosu.</p></div></div>
+          <div class="eq-grid" id="eqGrid"></div>
+          <p class="control-note">Zmiany są zapisywane tylko wtedy, gdy wybierzesz „Zapisz profil”.</p>
+        </section>
+        <details class="panel info-panel">
+          <summary>Ustawienie FIFINE Q6</summary>
+          <div class="info-body">
+            <div class="tip"><b>Odległość:</b> 10–15 cm od ust, lekko z boku.</div>
+            <div class="tip"><b>Gain na mikrofonie:</b> zacznij od 70–80%, potem ustaw poziom głosem.</div>
+            <div class="tip"><b>Akustyka:</b> użyj pop filtra, skieruj tył mikrofonu w stronę hałasu i odizoluj statyw od biurka.</div>
+          </div>
+        </details>
+      </aside>
+    </div>
+    <footer class="app-footer"><span>MicStudio · prototyp przeglądarkowy</span><span>Efekty są odsłuchiwane i nagrywane w tej karcie. Przeglądarka nie udostępnia ich jako mikrofonu systemowego.</span></footer>
+  </main>
+</div>
 
 <!-- WIZARD -->
 <div class="modal-overlay" id="wizardOverlay">
@@ -456,7 +310,7 @@ function drawLoop(){
   peakHold=Math.max(peakHold-0.15,peakDb);
 
   // fala
-  vctx.strokeStyle="#7c5cff"; vctx.lineWidth=2; vctx.beginPath();
+  vctx.strokeStyle="#c2d99a"; vctx.lineWidth=2; vctx.beginPath();
   const step=Math.ceil(buf.length/w);
   for(let x=0;x<w;x++){const v=buf[x*step]||0;const y=h/2+v*h*0.45;x===0?vctx.moveTo(x,y):vctx.lineTo(x,y);}
   vctx.stroke();
@@ -468,7 +322,7 @@ function drawLoop(){
     const v=spec[Math.floor(Math.pow(i/bars,1.4)*spec.length*0.7)]/255;
     const bh=v*h*0.5;
     const grad=vctx.createLinearGradient(0,h,0,h-bh);
-    grad.addColorStop(0,"#00d4ff"); grad.addColorStop(1,"#7c5cff");
+    grad.addColorStop(0,"#71835a"); grad.addColorStop(1,"#c2d99a");
     vctx.fillStyle=grad; vctx.fillRect(i*bw+1,h-bh,bw-2,bh);
   }
   // metryki
@@ -492,12 +346,12 @@ function drawLoop(){
 function updateCoach(db,peakDb){
   const c=$("coach");
   const set=(cls,html)=>{c.className="coach "+cls;c.innerHTML=html;};
-  if(peakDb>-1) set("bad","🔴 <b>Clipping!</b> Jest za głośno — zmniejsz <b>Wzmocnienie</b> lub gałkę gain na FIFINE Q6. Czerwone piksele = przesterowany, zniszczony dźwięk.");
-  else if(db<=-55) set("warn","🤫 <b>Za cicho / za daleko.</b> Przybliż usta do 10–15 cm od Q6 i/lub podnieś wzmocnienie. Q6 to mikrofon dynamiczny — lubi bliskość.");
-  else if(noiseFloorDb>-35) set("warn","🔊 <b>Wysoki szum tła</b> ("+noiseFloorDb.toFixed(0)+" dB). Podnieś bramkę szumów, przybliż się do mikrofonu i oddal głośniki. Pomaga też pop filtr.");
-  else if(db>-45&&db<-18&&peakHold<-6) set("good","✅ <b>Idealnie!</b> Poziom zdrowy, bez clippingu. Tak trzymaj — to jest poziom studyjny. Możesz nagrać test poniżej.");
-  else if(db>=-18) set("warn","🟠 <b>Dość głośno.</b> Działa, ale zostaw trochę zapasu — limiter Cię chroni, ale lepiej mieć peak poniżej −6 dB.");
-  else set("","🎙️ Mów normalnie — analizuję Twój głos na żywo…");
+  if(peakDb>-1) set("bad","<b>Poziom zbyt wysoki.</b> Zmniejsz wzmocnienie wejścia lub gain na FIFINE Q6, aby uniknąć przesterowania.");
+  else if(db<=-55) set("warn","<b>Sygnał jest cichy.</b> Zbliż się do mikrofonu (10–15 cm) lub stopniowo zwiększ wzmocnienie.");
+  else if(noiseFloorDb>-35) set("warn","<b>Wysoki szum tła</b> ("+noiseFloorDb.toFixed(0)+" dB). Ustaw mikrofon bliżej i ogranicz hałas w pomieszczeniu.");
+  else if(db>-45&&db<-18&&peakHold<-6) set("good","<b>Poziom jest prawidłowy.</b> Zostaje zapas przed przesterowaniem. Możesz nagrać próbkę i odsłuchać obie wersje.");
+  else if(db>=-18) set("warn","<b>Poziom jest dość wysoki.</b> Zostaw trochę zapasu; celuj w szczyty poniżej −6 dB.");
+  else set("","Mów normalnie — analizuję poziom sygnału.");
 }
 
 /* ============ START / STOP ============ */
@@ -589,6 +443,7 @@ function stopAll(){
   updateLiveUI(false);
 }
 function updateLiveUI(live){
+  document.body.dataset.live=live?"true":"false";
   $("startBtn").textContent=live?"Wyłącz mikrofon":"Włącz mikrofon";
   $("startBtn").className="btn "+(live?"btn-danger":"btn-primary");
   $("demoBtn").disabled=live; $("recBtn").disabled=!live;
@@ -739,6 +594,9 @@ async function runDiagnostics(){
 $("diagBtn").onclick=runDiagnostics;
 
 /* ============ START ============ */
+document.querySelectorAll(".side-nav a").forEach(link=>link.addEventListener("click",()=>{
+  document.querySelectorAll(".side-nav a").forEach(item=>item.classList.toggle("active",item===link));
+}));
 buildPresets(); buildEQ(); bindControls();
 runDiagnostics();
 const saved=localStorage.getItem("micstudio-custom");
