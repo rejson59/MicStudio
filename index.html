@@ -168,7 +168,7 @@
 const PRESETS = {
   discordStudio: {name:"Studio · czysty sygnał", ico:"◉", desc:"Otwarty mikrofon bez EQ, kompresji, bramki i filtrów przeglądarki.", gain:0, gate:-60, compT:0, compR:1, lim:0, mon:80, eq:[0,0,0,0,0]},
   voiceLevel: {name:"Studio · równy poziom", ico:"🎚️", desc:"Łagodna kompresja i limiter wyrównują głośne sylaby; bez filtrów przeglądarki.", gain:0, gate:-60, compT:-24, compR:2.5, lim:-3, mon:80, eq:[0,0,0,0,0]},
-  fifine:  {name:"FIFINE Q6 — Studio", ico:"🎙️", desc:"Dostrojony pod Twój mikrofon. Ciepło + klarowność.", gain:14, gate:-42, compT:-20, compR:3, lim:-3, mon:80, eq:[3,2,0,4,2]},
+  fifine:  {name:"FIFINE Q6 — Studio", ico:"🎙️", desc:"EQ pod Q6 + łagodne wyrównanie głośności; bez filtrów przeglądarki.", gain:14, gate:-60, compT:-24, compR:2.5, lim:-3, mon:80, eq:[3,2,0,4,2]},
   podcast: {name:"Podcast", ico:"🎧", desc:"Ciepły, pełny głos jak w radiu. Do rozmów i nagrań.", gain:14, gate:-44, compT:-22, compR:3.5, lim:-3, mon:80, eq:[4,3,0,3,2]},
   gaming:  {name:"Gaming / Komunikacja", ico:"🎮", desc:"Wyraźny głos na Discordzie, szum klawiatury wyciszony.", gain:16, gate:-38, compT:-18, compR:2.5, lim:-2, mon:85, eq:[2,1,1,6,3]},
   streamer: {name:"Streamer", ico:"🔴", desc:"Energiczny, przebija się przez grę i muzykę.", gain:15, gate:-40, compT:-19, compR:3, lim:-2, mon:80, eq:[3,1,1,5,3]},
@@ -222,6 +222,7 @@ function setEQ(i,val){
   $("eqV"+i).textContent=(val>0?"+":"")+val+" dB";
   if(nodes.eq && nodes.eq[i]) nodes.eq[i].gain.value=val;
 }
+function usesNaturalInput(key=currentPreset){return key==="discordStudio"||key==="voiceLevel"||key==="fifine";}
 function bindSlider(id,vid,fmt,fn){
   const el=$(id);
   const upd=()=>{$(vid).textContent=fmt(+el.value);fn(+el.value);};
@@ -238,7 +239,7 @@ function bindControls(){
 function applyPreset(key){
   currentPreset=key; const p=PRESETS[key];
   const clean=key==="discordStudio";
-  const naturalInput=clean||key==="voiceLevel";
+  const naturalInput=usesNaturalInput(key);
   if(naturalInput){
     if(!$('nsCheck').disabled) savedNoiseSuppression=$('nsCheck').checked;
     $('nsCheck').checked=false; $('nsCheck').disabled=true;
@@ -389,7 +390,7 @@ async function refreshDevices(){
     sel.value=cur;
   }catch(e){/* brak dostępu */}
 }
-function getInputConstraints(naturalInput=currentPreset==="discordStudio"||currentPreset==="voiceLevel"){
+function getInputConstraints(naturalInput=usesNaturalInput()){
   return {echoCancellation:!naturalInput,noiseSuppression:naturalInput?false:$("nsCheck").checked,autoGainControl:false};
 }
 async function getMicStream(){
@@ -402,7 +403,7 @@ async function getMicStream(){
     throw e;
   }
 }
-async function applyMicConstraints(naturalInput=currentPreset==="discordStudio"||currentPreset==="voiceLevel"){
+async function applyMicConstraints(naturalInput=usesNaturalInput()){
   const track=stream?.getAudioTracks?.()[0];
   if(!track?.applyConstraints) return;
   try{await track.applyConstraints(getInputConstraints(naturalInput));runDiagnostics();}
