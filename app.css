@@ -315,7 +315,7 @@ body::before {
   background-position: 0% 0%, 100% 0%, 70% 100%, 0% 90%, 50% 50%;
   filter: saturate(1.18);
 }
-.rgb-mode::before { animation: q6AmbientBackground 23s ease-in-out infinite alternate, q6AmbientHue 44s linear infinite; }
+.rgb-mode::before { animation: q6AmbientBackground 10s ease-in-out infinite alternate, q6AmbientHue 19s linear infinite; }
 body:not(.rgb-mode)::before { animation: none; background-position: 20% 30%, 80% 20%, 62% 80%, 10% 85%, 50% 50%; }
 @keyframes q6AmbientBackground {
   0% { background-position: 0% 12%, 100% 0%, 68% 100%, 0% 95%, 50% 50%; transform: translate3d(-1.5%, -1%, 0) scale(1); }
@@ -367,3 +367,25 @@ canvas#viz { position: relative; z-index: 1; background: transparent; }
 @media (prefers-reduced-motion: reduce) {
   body::before, .rgb-mode .visualizer::before { animation: none !important; }
 }
+
+/* Visibility tuning: keep the full-screen color movement unmistakable. */
+body::before { z-index: 0; inset: -12%; opacity: 1; filter: saturate(1.42); }
+.app-shell, #iframeBanner { position: relative; z-index: 1; }
+.sidebar { background: rgba(10, 14, 24, .62); }
+.panel { background: linear-gradient(150deg, rgba(21, 28, 44, .72), rgba(13, 20, 33, .68)); }
+.rgb-mode::before { animation: q6AmbientBackground 9s ease-in-out infinite alternate, q6AmbientHue 16s linear infinite; }
+@keyframes q6AmbientBackground {
+  0% { background-position: 0% 12%, 100% 0%, 68% 100%, 0% 95%, 50% 50%; transform: translate3d(-2%, -1.5%, 0) scale(1); }
+  50% { background-position: 45% 60%, 35% 15%, 100% 35%, 55% 20%, 48% 52%; }
+  100% { background-position: 100% 80%, 0% 75%, 5% 0%, 95% 100%, 52% 48%; transform: translate3d(2%, 1.5%, 0) scale(1.045); }
+}
+@keyframes q6AmbientHue {
+  from { filter: saturate(1.42) hue-rotate(0deg); }
+  to { filter: saturate(1.42) hue-rotate(360deg); }
+}
+.rgb-mode .visualizer::before { opacity: .62; animation: q6VisualizerWash 8s ease-in-out infinite alternate; }
+.theme-toggle { min-width: 94px; justify-content: center; }
+.rgb-state { min-width: 22px; color: #b7aaff; font-size: 8px; letter-spacing: .08em; }
+.rgb-mode .theme-toggle { border-color: #6557aa; background: #201d36; }
+body:not(.rgb-mode) .theme-toggle { border-color: #303b51; background: #141a27; }
+@media (max-width: 900px) { .sidebar { background: rgba(10, 14, 24, .84); } }
