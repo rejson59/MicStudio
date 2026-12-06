@@ -408,8 +408,9 @@ function handlePitchWorkletMessage(node,message){
     if(nodes.pitchNode!==node) return;
     $("pitchCorrectionCheck").checked=false;
     disablePitchCorrection(); resetPitchDetection();
-    $("pitchCorrectionStatus").textContent="Auto-Tune niedostępny: "+message.message+". Dźwięk wrócił do zwykłego profilu Śpiew.";
-    toast("Nie udało się uruchomić Auto-Tune; zwykły odsłuch pozostaje aktywny.");
+    const detail=message.message||"brak szczegółów błędu z AudioWorklet";
+    $("pitchCorrectionStatus").textContent="Auto-Tune niedostępny: "+detail+". Dźwięk wrócił do zwykłego profilu Śpiew.";
+    toast("Auto-Tune nie wystartował: "+detail);
   }
 }
 async function enablePitchCorrection(){
@@ -440,8 +441,9 @@ async function enablePitchCorrection(){
       if(nodes.pitchNode!==node) return;
       $("pitchCorrectionCheck").checked=false;
       disablePitchCorrection(); resetPitchDetection();
-      $("pitchCorrectionStatus").textContent="AudioWorklet przerwał działanie. Odśwież stronę i sprawdź, czy używasz aktualnego Chrome lub Edge.";
-      toast("Auto-Tune przerwał działanie; zwykły profil Śpiew pozostaje aktywny.");
+      const detail="AudioWorklet zgłosił processorerror bez dodatkowych szczegółów.";
+      $("pitchCorrectionStatus").textContent=detail+" Zwykły profil Śpiew pozostaje aktywny; odśwież stronę i sprawdź Chrome lub Edge.";
+      toast(detail);
     });
     nodes.pitchNode=node;
     nodes.preComp.disconnect(nodes.comp);
@@ -450,8 +452,9 @@ async function enablePitchCorrection(){
   }catch(error){
     $("pitchCorrectionCheck").checked=false;
     disablePitchCorrection();
-    $("pitchCorrectionStatus").textContent="Auto-Tune niedostępny: "+(error?.message||String(error));
-    toast("Nie udało się uruchomić Auto-Tune; zwykły odsłuch pozostaje aktywny.");
+    const detail=error?.message||String(error)||"nieznany błąd uruchamiania";
+    $("pitchCorrectionStatus").textContent="Auto-Tune niedostępny: "+detail;
+    toast("Auto-Tune nie wystartował: "+detail);
   }
 }
 function disablePitchCorrection(){
