@@ -295,3 +295,71 @@ body:not(.rgb-mode) .visualizer canvas { animation: none; }
   .rgb-mode .theme-swatch, .rgb-mode .brand-mark, .rgb-mode .btn-primary,
   .rgb-mode .preset.active, .rgb-mode .visualizer canvas, .rgb-mode .levelbar > div { animation: none !important; }
 }
+
+/* Full-viewport FIFINE-inspired color wash. The RGB switch controls the motion. */
+body { position: relative; isolation: isolate; overflow-x: clip; background: #090c15; }
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: -32%;
+  content: "";
+  pointer-events: none;
+  opacity: .86;
+  background:
+    radial-gradient(ellipse 38% 46% at 16% 25%, #6445e6a6 0%, transparent 76%),
+    radial-gradient(ellipse 42% 43% at 82% 18%, #00b9d987 0%, transparent 76%),
+    radial-gradient(ellipse 38% 48% at 60% 82%, #b83caa72 0%, transparent 78%),
+    radial-gradient(ellipse 44% 38% at 10% 88%, #2451bd70 0%, transparent 78%),
+    linear-gradient(125deg, #0a0d17, #101126 48%, #09151d);
+  background-size: 150% 150%, 145% 145%, 150% 150%, 160% 160%, 100% 100%;
+  background-position: 0% 0%, 100% 0%, 70% 100%, 0% 90%, 50% 50%;
+  filter: saturate(1.18);
+}
+.rgb-mode::before { animation: q6AmbientBackground 23s ease-in-out infinite alternate; }
+body:not(.rgb-mode)::before { animation: none; background-position: 20% 30%, 80% 20%, 62% 80%, 10% 85%, 50% 50%; }
+@keyframes q6AmbientBackground {
+  0% { background-position: 0% 12%, 100% 0%, 68% 100%, 0% 95%, 50% 50%; transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  50% { background-position: 45% 60%, 35% 15%, 100% 35%, 55% 20%, 48% 52%; }
+  100% { background-position: 100% 80%, 0% 75%, 5% 0%, 95% 100%, 52% 48%; transform: translate3d(1.5%, 1%, 0) scale(1.035); }
+}
+.app-shell { position: relative; z-index: 1; background: transparent; }
+.sidebar { background: rgba(10, 14, 24, .74); border-color: #49506d55; backdrop-filter: blur(24px) saturate(1.28); -webkit-backdrop-filter: blur(24px) saturate(1.28); }
+.app-main { background: transparent; }
+.topbar { border-color: #59617d55; }
+.panel { background: linear-gradient(150deg, rgba(21, 28, 44, .82), rgba(13, 20, 33, .78)); border-color: #59627c66; backdrop-filter: blur(22px) saturate(1.18); -webkit-backdrop-filter: blur(22px) saturate(1.18); }
+.preset { background: rgba(15, 21, 34, .66); }
+.preset:hover { background: rgba(28, 34, 53, .78); }
+.preset.active { background: linear-gradient(rgba(31, 28, 59, .9), rgba(31, 28, 59, .9)) padding-box, linear-gradient(110deg, #8d79ff, #55d7e8, #dc72d5) border-box; }
+.side-settings, .side-note, .side-save { border-color: #59617d55; }
+.app-main { backdrop-filter: none; }
+.visualizer { background-color: rgba(8, 13, 23, .6); }
+.visualizer::before {
+  position: absolute;
+  z-index: 0;
+  inset: -28%;
+  content: "";
+  pointer-events: none;
+  opacity: .38;
+  background: radial-gradient(ellipse at 28% 38%, #6651d66b, transparent 56%), radial-gradient(ellipse at 78% 50%, #1bc4d35c, transparent 54%), radial-gradient(ellipse at 57% 87%, #c048b84a, transparent 60%);
+  background-size: 160% 160%, 150% 150%, 165% 165%;
+  background-position: 0% 50%, 100% 30%, 55% 100%;
+}
+.rgb-mode .visualizer::before { animation: q6VisualizerWash 13s ease-in-out infinite alternate; }
+body:not(.rgb-mode) .visualizer::before { animation: none; }
+@keyframes q6VisualizerWash {
+  0% { background-position: 0% 50%, 100% 30%, 55% 100%; transform: scale(.96); }
+  100% { background-position: 100% 0%, 5% 85%, 15% 15%; transform: scale(1.08); }
+}
+canvas#viz { position: relative; z-index: 1; background: transparent; }
+.viz-meta { z-index: 3; }
+.visualizer-empty { z-index: 2; }
+.levelbar { background: #252b41aa; }
+.coach { background: rgba(23, 25, 43, .76); }
+.ab-toggle { background: rgba(9, 13, 23, .72); }
+#recResults > div { background: rgba(10, 15, 26, .74); }
+@media (max-width: 900px) {
+  .sidebar { background: rgba(10, 14, 24, .9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, .rgb-mode .visualizer::before { animation: none !important; }
+}
