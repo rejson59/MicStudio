@@ -56,9 +56,9 @@
     <div class="topbar">
       <div class="crumb">MicStudio <span aria-hidden="true">/</span> Studio</div>
       <div class="topbar-right">
-        <label class="theme-toggle" for="rgbMode" title="Włącz lub wyłącz dynamiczny gradient">
-          <input type="checkbox" id="rgbMode" checked aria-label="Dynamiczny gradient RGB">
-          <span class="theme-swatch" aria-hidden="true"></span><span>RGB</span>
+        <label class="theme-toggle" for="rgbMode" title="Włącz lub wyłącz animowane tło RGB">
+          <input type="checkbox" id="rgbMode" checked aria-label="Animowane tło RGB">
+          <span class="theme-swatch" aria-hidden="true"></span><span>Tło RGB</span>
         </label>
         <span class="badge">FIFINE Q6 · USB</span>
         <span class="badge">Przetwarzanie lokalne</span>
@@ -307,7 +307,7 @@ const viz=$("viz"), vctx=viz.getContext("2d");
 function drawLoop(){
   if(!isLive) return;
   const w=viz.width,h=viz.height;
-  vctx.fillStyle="#070a10"; vctx.fillRect(0,0,w,h);
+  vctx.clearRect(0,0,w,h);
   const buf=new Float32Array(nodes.analyserOut.fftSize);
   nodes.analyserOut.getFloatTimeDomainData(buf);
   const db=rmsDb(buf);
