@@ -60,6 +60,7 @@ Używaj **słuchawek**, inaczej usłyszysz sprzężenie.
 Eksperymentalna korekcja śpiewu korzysta z vendored `tunelet@0.4.0` (MIT); kod źródłowy i licencja są w `vendor/tunelet/`. Worklet jest publikowany jako samodzielny bundle bez statycznych importów, aby rejestracja procesora działała także w implementacjach AudioWorklet z ograniczoną obsługą modułów. Źródło: `pitch-correction-worklet-src.js`; bundle: `pitch-correction-worklet-v5.js` (budowa: `npm exec --yes --package=esbuild -- esbuild pitch-correction-worklet-src.js --bundle --format=esm --platform=browser --target=es2020 --external:node:* --outfile=pitch-correction-worklet-v5.js`).
 
 ### Plan rozwoju
-- **Faza 2:** aplikacja desktopowa (Tauri) — wiele urządzeń, profile, zapisywanie
-- **Faza 3:** wirtualny mikrofon systemowy (Windows WASAPI) — dźwięk w Discordzie, OBS, grach, Zoomie
-- **Faza 4:** AI odszumianie neuronowe (RNNoise/DeepFilterNet), baza mikrofonów, udostępnianie presetów
+- **Faza 2 — w toku:** eksperymentalna powłoka Tauri w `desktop/`. Na razie ładuje obecną stronę; nie ma jeszcze natywnego WASAPI ani własnego mikrofonu systemowego. Szczegóły i wymagania Windows: [`desktop/README.md`](desktop/README.md).
+- **Następny krok:** sprawdzić powłokę na Windows i Q6, a potem zbudować natywny czysty tor wejście → odsłuch/nagranie przez WASAPI. Dopiero później przenosić efekty.
+- **Faza 3:** po walidacji czystego toru wysyłanie dźwięku do osobno instalowanego wirtualnego kabla; własny sterownik Windows to osobny, późniejszy projekt.
+- **Faza 4:** dopiero po stabilnym MVP rozważyć odszumianie neuronowe, bazę mikrofonów i udostępnianie presetów.
