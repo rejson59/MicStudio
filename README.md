@@ -13,7 +13,8 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 - 🎚️ 7 presetów 1-kliknięciem: FIFINE Q6 Studio, Podcast, Gaming, Streamer, Śpiew, Biuro/Zoom, Kino/ASMR
 - 🧑‍🏫 AI Coach — podpowiada: za cicho / za głośno / clipping / wysoki szum tła
 - 🔀 Porównanie A/B: surowy vs. przetworzony (na żywo)
-- ⏺️ Nagrywanie obu wersji + odtwarzanie i pobieranie (webm)
+- ⏺️ Nagrywanie obu wersji + odtwarzanie i pobieranie jako WAV (16-bit PCM) lub WebM
+- 🖥️ Uproszczony panel audio: ciemny, stonowany interfejs z czytelniejszym układem i responsywnym widokiem
 - 🪄 Kreator ustawień (wizard): test mikrofonu → auto-kalibracja gain → wybór celu → preset
 - 🎧 Tryb demo bez mikrofonu (syntetyczny głos) — do testów interfejsu
 - 💾 Zapisywanie własnych ustawień (localStorage)
