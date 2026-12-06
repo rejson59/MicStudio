@@ -40,6 +40,11 @@ a { color: inherit; text-decoration: none; }
 .side-group { display: grid; gap: 9px; }
 .side-group-head { display: flex; align-items: center; justify-content: space-between; padding: 0 3px; }
 .side-group-head .side-label { margin: 0; }
+.profile-group > summary { cursor: pointer; list-style: none; }
+.profile-group > summary::-webkit-details-marker { display: none; }
+.profile-group > summary::after { margin-left: 8px; color: var(--quiet); content: "+"; }
+.profile-group[open] > summary::after { content: "−"; }
+#activePresetName { min-width: 0; flex: 1; overflow: hidden; margin-left: 8px; color: var(--muted); font-size: 10px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 .select-wrap label { display: block; margin: 0 0 6px 2px; color: var(--muted); font-size: 10px; }
 select { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: #11130f; color: var(--text); font-size: 11px; }
 .btn { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; font-size: 11px; font-weight: 620; transition: background .15s, border-color .15s, color .15s, transform .15s; }
@@ -90,6 +95,13 @@ input[type=checkbox] { accent-color: var(--accent); }
 .workspace, .control-rail { display: grid; align-content: start; gap: 12px; min-width: 0; }
 .panel { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.settings-disclosure > .disclosure-summary { cursor: pointer; list-style: none; }
+.settings-disclosure > .disclosure-summary::-webkit-details-marker { display: none; }
+.settings-disclosure > .disclosure-summary::after { flex: 0 0 auto; color: var(--quiet); content: "+"; }
+.settings-disclosure[open] > .disclosure-summary { margin-bottom: 13px; }
+.settings-disclosure[open] > .disclosure-summary::after { content: "−"; }
+.eq-style-row { display: grid; gap: 5px; margin: 0 0 14px; }
+.eq-style-row label { color: var(--muted); font-size: 10px; }
 .panel-title { margin: 0; font-size: 12px; font-weight: 620; letter-spacing: -.01em; }
 .panel-subtitle { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
 .visualizer { position: relative; overflow: hidden; min-height: 246px; border: 1px solid #262922; border-radius: 7px; background-color: #11130f; background-image: linear-gradient(#242720 1px, transparent 1px), linear-gradient(90deg, #242720 1px, transparent 1px); background-size: 48px 48px; }
