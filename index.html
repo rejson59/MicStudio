@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MicStudio — panel mikrofonu | FIFINE Q6</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=rgb4">
 </head>
 <body class="rgb-mode">
 <div id="iframeBanner">
@@ -58,7 +58,7 @@
       <div class="topbar-right">
         <label class="theme-toggle" for="rgbMode" title="Włącz lub wyłącz animowane tło RGB">
           <input type="checkbox" id="rgbMode" checked aria-label="Animowane tło RGB">
-          <span class="theme-swatch" aria-hidden="true"></span><span>Tło RGB</span>
+          <span class="theme-swatch" aria-hidden="true"></span><span>Tło RGB</span><span class="rgb-state" id="rgbModeStatus">ON</span>
         </label>
         <span class="badge">FIFINE Q6 · USB</span>
         <span class="badge">Przetwarzanie lokalne</span>
@@ -601,12 +601,16 @@ $("diagBtn").onclick=runDiagnostics;
 
 /* ============ START ============ */
 const rgbToggle=$("rgbMode");
+const rgbMotionPref=window.matchMedia("(prefers-reduced-motion: reduce)");
 rgbToggle.checked=localStorage.getItem("micstudio-rgb")!=="off";
-document.body.classList.toggle("rgb-mode",rgbToggle.checked);
-rgbToggle.addEventListener("change",()=>{
+function syncRgbMode(save=false){
   document.body.classList.toggle("rgb-mode",rgbToggle.checked);
-  localStorage.setItem("micstudio-rgb",rgbToggle.checked?"on":"off");
-});
+  $("rgbModeStatus").textContent=rgbToggle.checked?(rgbMotionPref.matches?"PAUZA":"ON"):"OFF";
+  if(save)localStorage.setItem("micstudio-rgb",rgbToggle.checked?"on":"off");
+}
+syncRgbMode();
+rgbToggle.addEventListener("change",()=>syncRgbMode(true));
+rgbMotionPref.addEventListener?.("change",()=>syncRgbMode());
 document.querySelectorAll(".side-nav a").forEach(link=>link.addEventListener("click",()=>{
   document.querySelectorAll(".side-nav a").forEach(item=>item.classList.toggle("active",item===link));
 }));
