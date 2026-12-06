@@ -10,7 +10,7 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 ### Co potrafi
 - 🎙️ Podgląd mikrofonu na żywo: fala + widmo + metryki (RMS, peak, szum tła)
 - ✨ Łańcuch studyjny: high-pass → EQ 5-pasmowy → kompresor → bramka szumów → limiter
-- 🎚️ Presety 1-kliknięciem: domyślny profil Studio bez obróbki, opcjonalny Studio · równy poziom (łagodna kompresja + limiter), FIFINE Q6, Podcast, Gaming, Streamer, Śpiew, Biuro/Zoom, Kino/ASMR
+- 🎚️ Presety 1-kliknięciem: domyślny profil Studio bez obróbki, FIFINE Q6 z EQ i łagodnym wyrównaniem głosu, opcjonalny Studio · równy poziom, Podcast, Gaming, Streamer, Śpiew, Biuro/Zoom, Kino/ASMR
 - 🧑‍🏫 AI Coach — podpowiada: za cicho / za głośno / clipping / wysoki szum tła
 - 🔀 Porównanie A/B: surowy vs. przetworzony (na żywo)
 - ⏺️ Nagrywanie obu wersji + odtwarzanie i pobieranie jako WAV (16-bit PCM) lub WebM
@@ -31,6 +31,7 @@ Używaj **słuchawek**, inaczej usłyszysz sprzężenie.
 ### Wyrównanie głosu i opóźnienie
 - **Studio · czysty sygnał** pozostaje domyślne i nie używa kompresji.
 - **Studio · równy poziom** jest opcjonalne: łagodna kompresja i limiter zmniejszają różnice między cichszymi i głośniejszymi sylabami. To wyrównuje głośność, nie wysokość tonu.
+- **FIFINE Q6 — Studio** łączy delikatne EQ pod Q6 z podobnym wyrównaniem głośności; nadal prosi przeglądarkę o wyłączenie echa i odszumiania.
 - Odsłuch na żywo omija analizator; diagnostyka pokazuje szacowane `baseLatency` i `outputLatency`. Nie są to pomiary pełnego opóźnienia od mikrofonu do słuchawek, które zależy też od przeglądarki i urządzeń.
 
 ### FIFINE Q6 — szybkie ustawienie fizyczne
