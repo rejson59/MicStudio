@@ -315,12 +315,16 @@ body::before {
   background-position: 0% 0%, 100% 0%, 70% 100%, 0% 90%, 50% 50%;
   filter: saturate(1.18);
 }
-.rgb-mode::before { animation: q6AmbientBackground 23s ease-in-out infinite alternate; }
+.rgb-mode::before { animation: q6AmbientBackground 23s ease-in-out infinite alternate, q6AmbientHue 44s linear infinite; }
 body:not(.rgb-mode)::before { animation: none; background-position: 20% 30%, 80% 20%, 62% 80%, 10% 85%, 50% 50%; }
 @keyframes q6AmbientBackground {
   0% { background-position: 0% 12%, 100% 0%, 68% 100%, 0% 95%, 50% 50%; transform: translate3d(-1.5%, -1%, 0) scale(1); }
   50% { background-position: 45% 60%, 35% 15%, 100% 35%, 55% 20%, 48% 52%; }
   100% { background-position: 100% 80%, 0% 75%, 5% 0%, 95% 100%, 52% 48%; transform: translate3d(1.5%, 1%, 0) scale(1.035); }
+}
+@keyframes q6AmbientHue {
+  from { filter: saturate(1.18) hue-rotate(0deg); }
+  to { filter: saturate(1.18) hue-rotate(360deg); }
 }
 .app-shell { position: relative; z-index: 1; background: transparent; }
 .sidebar { background: rgba(10, 14, 24, .74); border-color: #49506d55; backdrop-filter: blur(24px) saturate(1.28); -webkit-backdrop-filter: blur(24px) saturate(1.28); }
