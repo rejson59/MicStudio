@@ -15,7 +15,7 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 - 🎚️ Opcjonalne czyszczenie głosu: wolne wyrównywanie głośności, kompresja tylko najniższego pasma przy głoskach „p/b” oraz tylko wysokiego pasma przy „s/ś”; efekty są domyślnie wyłączone
 - 🧑‍🏫 AI Coach — podpowiada: za cicho / za głośno / clipping / wysoki szum tła
 - 🔀 Porównanie A/B: surowy vs. przetworzony (na żywo)
-- ⏺️ Nagrywanie obu wersji + odtwarzanie i pobieranie jako WAV (16-bit PCM) lub WebM
+- ⏺️ Nagrywanie obu wersji + odtwarzanie i pobieranie jako WAV (16-bit PCM) lub WebM; opcjonalnie wyrównany poziom głośności odsłuchu ułatwia uczciwe porównanie (same nagrania pozostają bez zmian)
 - 🖥️ Panel audio: nawigacja i profile po lewej, monitor sygnału w centrum, regulacje w osobnym panelu oraz układ mobilny
 - 🌈 Włączany gradient RGB inspirowany podświetleniem FIFINE Q6; preferencja zapamiętywana lokalnie
 - 🪄 Kreator ustawień (wizard): test mikrofonu → auto-kalibracja gain → wybór celu → preset
