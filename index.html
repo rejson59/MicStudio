@@ -336,9 +336,14 @@ function setBypass(raw){
 function syncPitchCorrectionUI(){
   const check=$("pitchCorrectionCheck"); if(!check) return;
   const eligible=isLive&&currentPreset==="singing";
-  check.disabled=!eligible&&!check.checked;
-  if(!check.checked&&!eligible) $("pitchCorrectionStatus").textContent="Wybierz preset „Śpiew” i włącz mikrofon. Korekcja dodaje około 33–36 ms opóźnienia algorytmu.";
-  else if(!check.checked) $("pitchCorrectionStatus").textContent="Opcjonalne, mocne strojenie z automatycznym szacunkiem tonacji. Dodaje około 33–36 ms opóźnienia.";
+  // Pozostaw przełącznik klikalny: jeśli warunki nie są spełnione, handler wyjaśni czego brakuje.
+  check.disabled=false;
+  if(!check.checked&&!eligible){
+    const missing=[];
+    if(currentPreset!=="singing") missing.push("wybierz preset „Śpiew”");
+    if(!isLive) missing.push("włącz mikrofon");
+    $("pitchCorrectionStatus").textContent="Aby uruchomić Auto-Tune, "+missing.join(" i ")+". Korekcja dodaje około 33–36 ms opóźnienia algorytmu.";
+  }else if(!check.checked) $("pitchCorrectionStatus").textContent="Gotowe do uruchomienia. Mocne strojenie z automatycznym szacunkiem tonacji; dodaje około 33–36 ms opóźnienia.";
 }
 function resetPitchDetection(){
   pitchHistogram.fill(0); pitchFeedbackCount=0; pitchKeyCandidate=""; pitchKeyCandidateStreak=0; pitchKeyStable="";
@@ -410,7 +415,10 @@ function handlePitchWorkletMessage(node,message){
 async function enablePitchCorrection(){
   if(!isLive||currentPreset!=="singing"||!actx){
     $("pitchCorrectionCheck").checked=false; syncPitchCorrectionUI();
-    toast("Auto-Tune działa tylko przy włączonym mikrofonie i presecie „Śpiew”."); return;
+    const missing=[];
+    if(currentPreset!=="singing") missing.push("wybierz preset „Śpiew”");
+    if(!isLive) missing.push("włącz mikrofon");
+    toast("Aby uruchomić Auto-Tune: "+missing.join(" i ")+"."); return;
   }
   if(nodes.pitchNode) return;
   const context=actx;
@@ -428,6 +436,13 @@ async function enablePitchCorrection(){
       numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit"
     });
     node.port.onmessage=event=>handlePitchWorkletMessage(node,event.data||{});
+    node.addEventListener("processorerror",()=>{
+      if(nodes.pitchNode!==node) return;
+      $("pitchCorrectionCheck").checked=false;
+      disablePitchCorrection(); resetPitchDetection();
+      $("pitchCorrectionStatus").textContent="AudioWorklet przerwał działanie. Odśwież stronę i sprawdź, czy używasz aktualnego Chrome lub Edge.";
+      toast("Auto-Tune przerwał działanie; zwykły profil Śpiew pozostaje aktywny.");
+    });
     nodes.pitchNode=node;
     nodes.preComp.disconnect(nodes.comp);
     nodes.preComp.connect(node); node.connect(nodes.comp);
