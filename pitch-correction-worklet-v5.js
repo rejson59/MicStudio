@@ -1365,4 +1365,4 @@ var MicStudioPitchCorrection = class extends AudioWorkletProcessor {
     return true;
   }
 };
-registerProcessor("micstudio-pitch-correction-v4", MicStudioPitchCorrection);
+registerProcessor("micstudio-pitch-correction-v5", MicStudioPitchCorrection);

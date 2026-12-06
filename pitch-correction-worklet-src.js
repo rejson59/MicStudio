@@ -99,4 +99,4 @@ class MicStudioPitchCorrection extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor("micstudio-pitch-correction-v4", MicStudioPitchCorrection);
+registerProcessor("micstudio-pitch-correction-v5", MicStudioPitchCorrection);
