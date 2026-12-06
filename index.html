@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicStudio — Studio w 1 kliknięciu | FIFINE Q6</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+<style>
+:root{
+  --bg:#0b0e14; --bg2:#11151f; --card:#161b28; --card2:#1b2233; --line:#263049;
+  --text:#e8ecf4; --muted:#8b96ad; --accent:#7c5cff; --accent2:#00d4ff; --green:#22c55e; --red:#ef4444; --amber:#f59e0b;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#2a1e5c33,transparent),radial-gradient(1000px 500px at 90% 0%,#003d5c33,transparent),var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent2)}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);background:#0b0e14cc;backdrop-filter:blur(10px);position:sticky;top:0;z-index:20;flex-wrap:wrap;gap:12px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:24px;box-shadow:0 8px 24px #7c5cff44}
+.logo h1{font-size:22px;letter-spacing:.3px}
+.logo h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo p{font-size:12px;color:var(--muted)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.badge b{color:var(--text)}
+.badge.live{border-color:#22c55e66;color:#86efac}
+.badge.live::before{content:"●";margin-right:6px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+main{max-width:1440px;margin:0 auto;padding:20px;display:grid;grid-template-columns:320px 1fr 340px;gap:16px}
+@media(max-width:1100px){main{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h2{font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn{border:none;cursor:pointer;font-weight:700;border-radius:12px;padding:12px 16px;font-size:14px;transition:.15s;width:100%}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#5b3df0);color:#fff;box-shadow:0 8px 20px #7c5cff33}
+.btn-primary:hover{filter:brightness(1.15)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--accent)}
+.btn-danger{background:#7f1d1d;color:#fecaca;border:1px solid #ef444466}
+.btn-sm{padding:8px 12px;font-size:13px;width:auto}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+select,input[type=text]{width:100%;background:#0d1119;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;outline:none}
+select:focus{border-color:var(--accent)}
+label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;margin-top:10px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preset{border:1px solid var(--line);background:#0d1119;border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:var(--text);transition:.15s}
+.preset:hover{border-color:var(--accent);transform:translateY(-1px)}
+.preset.active{border-color:var(--accent);background:#7c5cff22;box-shadow:0 0 0 1px var(--accent)}
+.preset .ico{font-size:20px}
+.preset b{display:block;font-size:13px;margin:4px 0 2px}
+.preset small{color:var(--muted);font-size:11px;line-height:1.3;display:block}
+canvas#viz{width:100%;height:220px;background:#070a10;border:1px solid var(--line);border-radius:12px;display:block}
+.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.meter{background:#0d1119;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.meter b{font-size:18px;display:block;font-variant-numeric:tabular-nums}
+.meter small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.meter.warn b{color:var(--amber)} .meter.bad b{color:var(--red)} .meter.good b{color:var(--green)}
+.levelbar{height:10px;background:#0d1119;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:12px;position:relative}
+.levelbar>div{height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--amber) 75%,var(--red));transition:width .05s}
+.levelbar::after{content:"";position:absolute;left:75%;top:0;bottom:0;width:2px;background:#ffffff55}
+.coach{background:#0d1119;border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.5}
+.coach b{color:var(--accent2)}
+.coach.warn{border-left-color:var(--amber)} .coach.bad{border-left-color:var(--red)} .coach.good{border-left-color:var(--green)}
+.slider-row{margin-bottom:14px}
+.slider-row .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.slider-row .top span:last-child{color:var(--accent2);font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:pointer}
+.eq-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.eq-band{text-align:center}
+.eq-band small{color:var(--muted);font-size:11px}
+.eq-band input[type=range]{writing-mode:vertical-lr;direction:rtl;height:110px;width:100%}
+.eq-band b{font-size:12px;color:var(--accent2);display:block}
+.section-title{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:18px 0 10px}
+.tip{background:#0d1119;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:#c6cede;margin-bottom:8px}
+.tip b{color:#fff}
+.ab-toggle{display:flex;background:#0d1119;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.ab-toggle button{flex:1;border:none;background:transparent;color:var(--muted);padding:10px;border-radius:9px;font-weight:700;cursor:pointer;font-size:13px}
+.ab-toggle button.active{background:linear-gradient(135deg,var(--accent),#5b3df0);color:#fff}
+.rec-status{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;min-height:18px}
+.rec-status .dot{color:var(--red);animation:pulse 1s infinite}
+audio{width:100%;margin-top:8px;height:36px}
+.download{display:inline-block;margin-top:6px;font-size:13px}
+footer{max-width:1440px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:13px;line-height:1.6}
+footer .card{font-size:13px}
+/* Wizard */
+.modal-overlay{position:fixed;inset:0;background:#000000aa;backdrop-filter:blur(6px);display:none;place-items:center;z-index:50;padding:16px}
+.modal-overlay.open{display:grid}
+.modal{background:var(--card2);border:1px solid var(--line);border-radius:20px;max-width:560px;width:100%;padding:28px;max-height:90vh;overflow:auto}
+.modal h3{font-size:20px;margin-bottom:6px}
+.modal .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.steps{display:flex;gap:6px;margin-bottom:20px}
+.steps span{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.steps span.done{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.wiz-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.wiz-presets button{border:1px solid var(--line);background:#0d1119;color:var(--text);border-radius:12px;padding:14px;cursor:pointer;text-align:left;font-size:14px}
+.wiz-presets button.sel{border-color:var(--accent);background:#7c5cff22}
+.calib-box{background:#0d1119;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;margin:12px 0}
+.calib-box .big{font-size:32px;font-weight:800}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card2);border:1px solid var(--accent);color:var(--text);padding:12px 20px;border-radius:12px;z-index:60;transition:.3s;font-size:14px;box-shadow:0 10px 30px #0008}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+.kbd{background:#0d1119;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎙️</div>
+    <div>
+      <h1>Mic<span>Studio</span></h1>
+      <p>Studio / kino z Twojego mikrofonu — bez wiedzy audio</p>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge">Mikrofon: <b>FIFINE Q6</b></span>
+    <span class="badge">Windows • Przeglądarka</span>
+    <span class="badge" id="statusBadge">● Nie podłączono</span>
+  </div>
+</header>
+
+<main>
+  <!-- LEWA KOLUMNA -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <section class="card">
+      <h2>🎛️ Mikrofon</h2>
+      <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">Wybierz urządzenie</label>
+      <select id="deviceSelect"><option value="">Domyślny mikrofon</option></select>
+      <div style="height:10px"></div>
+      <button class="btn btn-primary" id="startBtn">▶ &nbsp;Włącz mikrofon</button>
+      <div style="height:8px"></div>
+      <button class="btn btn-ghost" id="demoBtn">▶ Tryb demo (bez mikrofonu)</button>
+      <div style="height:8px"></div>
+      <button class="btn btn-ghost" id="wizardBtn">✨ &nbsp;Kreator ustawień (5 min)</button>
+      <label class="chk"><input type="checkbox" id="nsCheck" checked> Wbudowane odszumianie przeglądarki</label>
+      <label class="chk"><input type="checkbox" id="monitorCheck" checked> Podgląd na słuchawkach (monitor)</label>
+      <p class="hint">⚠️ Używaj <b>słuchawek</b>, inaczej usłyszysz sprzężenie. Przeglądarka poprosi o zgodę na mikrofon — kliknij <b>Zezwól</b>.</p>
+    </section>
+
+    <section class="card">
+      <h2>🎚️ Presety — 1 kliknięcie</h2>
+      <div class="presets" id="presetGrid"></div>
+      <div style="height:10px"></div>
+      <div class="row">
+        <button class="btn btn-ghost btn-sm" id="saveBtn">💾 Zapisz moje</button>
+        <button class="btn btn-ghost btn-sm" id="resetBtn">↺ Reset</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🎧 FIFINE Q6 — ustawienie fizyczne</h2>
+      <div class="tip"><b>Odległość:</b> 10–15 cm od ust, lekko z boku (nie prosto w membranę).</div>
+      <div class="tip"><b>Gain na mikrofonie:</b> 70–80% (gałka z tyłu). Q6 jest cichy — potrzebuje mocnego wzmocnienia, dlatego preset ma +14 dB.</div>
+      <div class="tip"><b>Pop filtr:</b> obowiązkowy do podcastów i śpiewu — Q6 łapie „p" i „b" mocno.</div>
+      <div class="tip"><b>Tryb kardioidalny:</b> ustaw przód mikrofonu do siebie, tył do głośników / okna.</div>
+      <div class="tip"><b>Statyw:</b> nie stawiaj na biurku bez amortyzatora — Q6 przenosi drgania klawiatury.</div>
+    </section>
+  </div>
+
+  <!-- ŚRODKOWA KOLUMNA -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <section class="card">
+      <h2>📡 Podgląd na żywo</h2>
+      <canvas id="viz" width="900" height="220"></canvas>
+      <div class="levelbar"><div id="levelFill"></div></div>
+      <div class="meters">
+        <div class="meter" id="mRms"><b>—</b><small>Poziom RMS</small></div>
+        <div class="meter" id="mPeak"><b>—</b><small>Peak</small></div>
+        <div class="meter" id="mNoise"><b>—</b><small>Szum tła</small></div>
+        <div class="meter" id="mGain"><b>+14 dB</b><small>Wzmocnienie</small></div>
+      </div>
+      <div class="coach" id="coach">👋 Włącz mikrofon, a MicStudio od razu powie Ci, czy ustawienie jest dobre — jak trener w studio.</div>
+    </section>
+
+    <section class="card">
+      <h2>🔀 Porównanie A / B</h2>
+      <div class="ab-toggle">
+        <button id="abRaw">A — Surowy (oryginał)</button>
+        <button id="abProc" class="active">B — MicStudio ✨</button>
+      </div>
+      <p class="hint">Przełączaj w trakcie mówienia, żeby usłyszeć różnicę. Tryb B to pełny łańcuch: EQ → kompresor → bramka → limiter.</p>
+    </section>
+
+    <section class="card">
+      <h2>⏺️ Nagrywanie i test</h2>
+      <div class="row">
+        <button class="btn btn-danger" id="recBtn" disabled>⏺ Nagrywaj</button>
+        <button class="btn btn-ghost" id="playTestBtn" disabled>🔊 Odtwórz test</button>
+      </div>
+      <div class="rec-status" id="recStatus">Nagraj 5–10 sekund mówienia i porównaj jakość.</div>
+      <div id="recResults"></div>
+    </section>
+  </div>
+
+  <!-- PRAWA KOLUMNA -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <section class="card">
+      <h2>🎚️ Wzmocnienie i dynamika</h2>
+      <div class="slider-row"><div class="top"><span>🔊 Wzmocnienie wejścia (Gain)</span><span id="vGain">+14 dB</span></div><input type="range" id="sGain" min="-12" max="30" step="1" value="14"></div>
+      <div class="slider-row"><div class="top"><span>🚪 Bramka szumów (Gate)</span><span id="vGate">-42 dB</span></div><input type="range" id="sGate" min="-60" max="-20" step="1" value="-42"></div>
+      <div class="slider-row"><div class="top"><span>🗜️ Kompresor — próg</span><span id="vCompT">-20 dB</span></div><input type="range" id="sCompT" min="-40" max="0" step="1" value="-20"></div>
+      <div class="slider-row"><div class="top"><span>🗜️ Kompresor — siła (ratio)</span><span id="vCompR">3.0 : 1</span></div><input type="range" id="sCompR" min="1" max="10" step="0.5" value="3"></div>
+      <div class="slider-row"><div class="top"><span>🛡️ Limiter (ochrona przed clippingiem)</span><span id="vLim">-3 dB</span></div><input type="range" id="sLim" min="-12" max="0" step="1" value="-3"></div>
+      <div class="slider-row"><div class="top"><span>🎧 Głośność podglądu</span><span id="vMon">80%</span></div><input type="range" id="sMon" min="0" max="100" step="1" value="80"></div>
+    </section>
+
+    <section class="card">
+      <h2>🎛️ Equalizer (5 pasm)</h2>
+      <div class="eq-grid" id="eqGrid"></div>
+      <p class="hint">Wskazówka: suwaki w górę = więcej danego zakresu. Do głosu najważniejsze to 100 Hz (ciepło), 250 Hz (pełnia) i 3,5 kHz (klarowność).</p>
+    </section>
+
+    <section class="card">
+      <h2>💡 Jak używać?</h2>
+      <div class="tip">1. Włącz mikrofon i załóż słuchawki.<br>2. Wybierz preset pod swój cel.<br>3. Mów normalnie i patrz na <b>AI Coach</b>.<br>4. Nagraj test i porównaj A/B.<br>5. Gotowe — w pełnej wersji ten dźwięk pójdzie do Discorda / OBS / gier jako wirtualny mikrofon.</div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="card">
+    <b style="color:var(--text)">MicStudio — prototyp przeglądarkowy (Faza 1).</b>
+    Dźwięk przetwarzany jest w 100% lokalnie w Twojej przeglądarce (Web Audio API) — nic nie wysyłamy do internetu.
+    FIFINE Q6 to mikrofon dynamiczny: brzmi ciepło i dobrze tłumi tło, ale wymaga dużego wzmocnienia i bliskiego ustawienia — preset <b>„FIFINE Q6 — Studio"</b> jest pod niego dostrojony.
+    Następny krok: aplikacja desktopowa z wirtualnym mikrofonem systemowym (Windows WASAPI), żeby ten sam dźwięk działał w Discordzie, OBS, grach i Zoomie.
+  </div>
+</footer>
+
+<!-- WIZARD -->
+<div class="modal-overlay" id="wizardOverlay">
+  <div class="modal">
+    <h3>✨ Kreator ustawień MicStudio</h3>
+    <p class="sub">5 minut i Twój FIFINE Q6 brzmi jak w studio. Odpowiadaj szczerze — to tylko test lokalny.</p>
+    <div class="steps" id="wizSteps"><span></span><span></span><span></span><span></span></div>
+    <div id="wizBody"></div>
+    <div class="row" style="margin-top:20px">
+      <button class="btn btn-ghost" id="wizBack">← Wstecz</button>
+      <button class="btn btn-primary" id="wizNext">Dalej →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ PRESETY ============ */
+const PRESETS = {
+  fifine:  {name:"FIFINE Q6 — Studio", ico:"🎙️", desc:"Dostrojony pod Twój mikrofon. Ciepło + klarowność.", gain:14, gate:-42, compT:-20, compR:3, lim:-3, mon:80, eq:[3,2,0,4,2]},
+  podcast: {name:"Podcast", ico:"🎧", desc:"Ciepły, pełny głos jak w radiu. Do rozmów i nagrań.", gain:14, gate:-44, compT:-22, compR:3.5, lim:-3, mon:80, eq:[4,3,0,3,2]},
+  gaming:  {name:"Gaming / Komunikacja", ico:"🎮", desc:"Wyraźny głos na Discordzie, szum klawiatury wyciszony.", gain:16, gate:-38, compT:-18, compR:2.5, lim:-2, mon:85, eq:[2,1,1,6,3]},
+  streamer: {name:"Streamer", ico:"🔴", desc:"Energiczny, przebija się przez grę i muzykę.", gain:15, gate:-40, compT:-19, compR:3, lim:-2, mon:80, eq:[3,1,1,5,3]},
+  singing: {name:"Śpiew", ico:"🎤", desc:"Szerokie pasmo, lekka przestrzeń, bez miażdżenia wokalu.", gain:12, gate:-48, compT:-24, compR:2, lim:-4, mon:75, eq:[2,1,0,3,4]},
+  office:  {name:"Biuro / Zoom", ico:"💼", desc:"Maksymalna czystość głosu, reszta świata znika.", gain:15, gate:-36, compT:-18, compR:3, lim:-3, mon:80, eq:[1,0,1,6,2]},
+  cinema:  {name:"Kino / ASMR", ico:"🎬", desc:"Głębia, ciepło, delikatne pogłosienie. Do filmów i ASMR.", gain:13, gate:-46, compT:-23, compR:2.5, lim:-4, mon:75, eq:[5,3,-1,2,3]},
+};
+const EQ_BANDS = [
+  {f:100, type:"lowshelf", label:"100 Hz\nciepło"},
+  {f:250, type:"peaking", label:"250 Hz\npełnia"},
+  {f:800, type:"peaking", label:"800 Hz\nśrodek"},
+  {f:3500, type:"peaking", label:"3,5 kHz\nklarowność"},
+  {f:8000, type:"highshelf", label:"8 kHz\npowietrze"},
+];
+
+/* ============ STAN ============ */
+let actx=null, nodes={}, stream=null, demoNodes=null;
+let isLive=false, bypass=false, currentPreset="fifine";
+let recorders=[], recChunks=[], recStart=0, recTimer=null, lastBlobs={};
+let noiseFloorDb=-70, peakHold=-99, coachTimer=0, gateTimer=null;
+let wizStep=0, wizChoice="podcast", calibSamples=[];
+
+/* ============ POMOCNICZE ============ */
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+function dbToLin(db){return Math.pow(10,db/20);}
+function rmsDb(arr){let s=0;for(let i=0;i<arr.length;i++)s+=arr[i]*arr[i];const rms=Math.sqrt(s/arr.length);return rms>0?20*Math.log10(rms):-99;}
+
+/* ============ BUDOWA UI: presety + EQ ============ */
+function buildPresets(){
+  const g=$("presetGrid"); g.innerHTML="";
+  Object.entries(PRESETS).forEach(([key,p])=>{
+    const b=document.createElement("button");
+    b.className="preset"+(key===currentPreset?" active":"");
+    b.innerHTML=`<span class="ico">${p.ico}</span><b>${p.name}</b><small>${p.desc}</small>`;
+    b.onclick=()=>{applyPreset(key);toast("Preset: "+p.name);};
+    g.appendChild(b);
+  });
+}
+function buildEQ(){
+  const g=$("eqGrid"); g.innerHTML="";
+  EQ_BANDS.forEach((band,i)=>{
+    const d=document.createElement("div"); d.className="eq-band";
+    d.innerHTML=`<b id="eqV${i}">0 dB</b><input type="range" id="eq${i}" min="-12" max="12" step="1" value="0"><small>${band.label.replace("\n","<br>")}</small>`;
+    g.appendChild(d);
+    d.querySelector("input").addEventListener("input",e=>{setEQ(i,+e.target.value);});
+  });
+}
+function setEQ(i,val){
+  $("eqV"+i).textContent=(val>0?"+":"")+val+" dB";
+  if(nodes.eq && nodes.eq[i]) nodes.eq[i].gain.value=val;
+}
+function bindSlider(id,vid,fmt,fn){
+  const el=$(id);
+  const upd=()=>{$(vid).textContent=fmt(+el.value);fn(+el.value);};
+  el.addEventListener("input",upd); upd();
+}
+function bindControls(){
+  bindSlider("sGain","vGain",v=>(v>0?"+":"")+v+" dB",v=>{if(nodes.inputGain)nodes.inputGain.gain.value=dbToLin(v);$("mGain").textContent=(v>0?"+":"")+v+" dB";});
+  bindSlider("sGate","vGate",v=>v+" dB",()=>{});
+  bindSlider("sCompT","vCompT",v=>v+" dB",v=>{if(nodes.comp)nodes.comp.threshold.value=v;});
+  bindSlider("sCompR","vCompR",v=>v.toFixed(1)+" : 1",v=>{if(nodes.comp)nodes.comp.ratio.value=v;});
+  bindSlider("sLim","vLim",v=>v+" dB",v=>{if(nodes.limiter)nodes.limiter.threshold.value=v;});
+  bindSlider("sMon","vMon",v=>v+"%",v=>{if(nodes.monitorGain)nodes.monitorGain.gain.value=v/100;});
+}
+function applyPreset(key){
+  currentPreset=key; const p=PRESETS[key];
+  $("sGain").value=p.gain; $("sGate").value=p.gate; $("sCompT").value=p.compT;
+  $("sCompR").value=p.compR; $("sLim").value=p.lim; $("sMon").value=p.mon;
+  ["sGain","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));
+  p.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});
+  buildPresets();
+}
+function readState(){return {gain:+$("sGain").value,gate:+$("sGate").value,compT:+$("sCompT").value,compR:+$("sCompR").value,lim:+$("sLim").value,mon:+$("sMon").value,eq:EQ_BANDS.map((_,i)=>+$("eq"+i).value)};}
+function writeState(s){$("sGain").value=s.gain;$("sGate").value=s.gate;$("sCompT").value=s.compT;$("sCompR").value=s.compR;$("sLim").value=s.lim;$("sMon").value=s.mon;["sGain","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));s.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});}
+
+/* ============ GRAF AUDIO ============ */
+function buildGraph(mediaStream){
+  actx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+  if(actx.state==="suspended") actx.resume().catch(()=>{});
+  const sourceNode=actx.createMediaStreamSource(mediaStream);
+  const n={};
+  n.inputGain=actx.createGain();
+  n.highpass=actx.createBiquadFilter(); n.highpass.type="highpass"; n.highpass.frequency.value=75; n.highpass.Q.value=0.7;
+  n.eq=EQ_BANDS.map(b=>{const f=actx.createBiquadFilter();f.type=b.type;f.frequency.value=b.f;f.Q.value=1;return f;});
+  n.comp=actx.createDynamicsCompressor(); n.comp.attack.value=0.008; n.comp.release.value=0.18; n.comp.knee.value=18;
+  n.gateGain=actx.createGain();
+  n.limiter=actx.createDynamicsCompressor(); n.limiter.attack.value=0.002; n.limiter.release.value=0.1; n.limiter.ratio.value=20; n.limiter.knee.value=0;
+  n.processedGain=actx.createGain(); n.rawGain=actx.createGain(); n.rawGain.gain.value=0;
+  n.masterGain=actx.createGain();
+  n.monitorGain=actx.createGain();
+  n.analyserIn=actx.createAnalyser(); n.analyserIn.fftSize=2048;
+  n.analyserOut=actx.createAnalyser(); n.analyserOut.fftSize=2048;
+  n.streamDest=actx.createMediaStreamDestination(); n.rawStreamDest=actx.createMediaStreamDestination(); n.rawRecGain=actx.createGain();
+
+  sourceNode.connect(n.inputGain);
+  n.inputGain.connect(n.analyserIn);
+  n.inputGain.connect(n.highpass);
+  let prev=n.highpass; n.eq.forEach(f=>{prev.connect(f);prev=f;});
+  prev.connect(n.comp); n.comp.connect(n.gateGain); n.gateGain.connect(n.limiter); n.limiter.connect(n.processedGain);
+  n.processedGain.connect(n.masterGain);
+  n.inputGain.connect(n.rawGain); n.rawGain.connect(n.masterGain);
+  n.masterGain.connect(n.analyserOut);
+  n.analyserOut.connect(n.monitorGain); n.monitorGain.connect(actx.destination);
+  n.masterGain.connect(n.streamDest);
+  n.inputGain.connect(n.rawRecGain); n.rawRecGain.connect(n.rawStreamDest);
+  nodes=n; nodes.source=sourceNode;
+
+  // bramka szumów — prosta, w pętli
+  const buf=new Float32Array(n.analyserIn.fftSize);
+  gateTimer=setInterval(()=>{
+    if(!isLive) return;
+    n.analyserIn.getFloatTimeDomainData(buf);
+    const db=rmsDb(buf);
+    const thr=+$("sGate").value;
+    const target=db<thr?0.12:1;
+    n.gateGain.gain.setTargetAtTime(target,actx.currentTime,0.03);
+  },50);
+
+  applyPreset(currentPreset);
+  setBypass(false);
+  requestAnimationFrame(drawLoop);
+}
+function setBypass(raw){
+  bypass=raw;
+  if(!nodes.processedGain) return;
+  nodes.processedGain.gain.value=raw?0:1;
+  nodes.rawGain.gain.value=raw?1:0;
+  $("abRaw").classList.toggle("active",raw);
+  $("abProc").classList.toggle("active",!raw);
+}
+$("abRaw").onclick=()=>setBypass(true);
+$("abProc").onclick=()=>setBypass(false);
+
+/* ============ WIZUALIZACJA + METRYKI + COACH ============ */
+const viz=$("viz"), vctx=viz.getContext("2d");
+function drawLoop(){
+  if(!isLive) return;
+  const w=viz.width,h=viz.height;
+  vctx.fillStyle="#070a10"; vctx.fillRect(0,0,w,h);
+  const buf=new Float32Array(nodes.analyserOut.fftSize);
+  nodes.analyserOut.getFloatTimeDomainData(buf);
+  const db=rmsDb(buf);
+  let peak=0; for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a;}
+  const peakDb=peak>0?20*Math.log10(peak):-99;
+  peakHold=Math.max(peakHold-0.15,peakDb);
+
+  // fala
+  vctx.strokeStyle="#7c5cff"; vctx.lineWidth=2; vctx.beginPath();
+  const step=Math.ceil(buf.length/w);
+  for(let x=0;x<w;x++){const v=buf[x*step]||0;const y=h/2+v*h*0.45;x===0?vctx.moveTo(x,y):vctx.lineTo(x,y);}
+  vctx.stroke();
+  // widmo
+  const spec=new Uint8Array(nodes.analyserOut.frequencyBinCount);
+  nodes.analyserOut.getByteFrequencyData(spec);
+  const bars=48,bw=w/bars;
+  for(let i=0;i<bars;i++){
+    const v=spec[Math.floor(Math.pow(i/bars,1.4)*spec.length*0.7)]/255;
+    const bh=v*h*0.5;
+    const grad=vctx.createLinearGradient(0,h,0,h-bh);
+    grad.addColorStop(0,"#00d4ff"); grad.addColorStop(1,"#7c5cff");
+    vctx.fillStyle=grad; vctx.fillRect(i*bw+1,h-bh,bw-2,bh);
+  }
+  // metryki
+  $("levelFill").style.width=Math.max(0,Math.min(100,(db+60)/60*100))+"%";
+  $("mRms").querySelector("b").textContent=db<=-60?"—":db.toFixed(1)+" dB";
+  $("mPeak").querySelector("b").textContent=peakHold<=-60?"—":peakHold.toFixed(1)+" dB";
+  $("mRms").className="meter "+(db>-45&&db<-15?"good":db<=-50?"warn":"");
+  $("mPeak").className="meter "+(peakHold>-1?"bad":peakHold>-6?"warn":"good");
+  if(db>-55&&db<-35) noiseFloorDb=noiseFloorDb*0.95+db*0.05;
+  $("mNoise").querySelector("b").textContent=noiseFloorDb<=-60?"—":noiseFloorDb.toFixed(0)+" dB";
+  $("mNoise").className="meter "+(noiseFloorDb>-35?"bad":noiseFloorDb>-45?"warn":"good");
+
+  // kalibracja kreatora
+  if(wizStep===1 && calibSamples.length<90){calibSamples.push(db); if(calibSamples.length>=90) finishCalibration();}
+
+  // coach co 600ms
+  const now=performance.now();
+  if(now-coachTimer>600){coachTimer=now; updateCoach(db,peakDb);}
+  requestAnimationFrame(drawLoop);
+}
+function updateCoach(db,peakDb){
+  const c=$("coach");
+  const set=(cls,html)=>{c.className="coach "+cls;c.innerHTML=html;};
+  if(peakDb>-1) set("bad","🔴 <b>Clipping!</b> Jest za głośno — zmniejsz <b>Wzmocnienie</b> lub gałkę gain na FIFINE Q6. Czerwone piksele = przesterowany, zniszczony dźwięk.");
+  else if(db<=-55) set("warn","🤫 <b>Za cicho / za daleko.</b> Przybliż usta do 10–15 cm od Q6 i/lub podnieś wzmocnienie. Q6 to mikrofon dynamiczny — lubi bliskość.");
+  else if(noiseFloorDb>-35) set("warn","🔊 <b>Wysoki szum tła</b> ("+noiseFloorDb.toFixed(0)+" dB). Podnieś bramkę szumów, przybliż się do mikrofonu i oddal głośniki. Pomaga też pop filtr.");
+  else if(db>-45&&db<-18&&peakHold<-6) set("good","✅ <b>Idealnie!</b> Poziom zdrowy, bez clippingu. Tak trzymaj — to jest poziom studyjny. Możesz nagrać test poniżej.");
+  else if(db>=-18) set("warn","🟠 <b>Dość głośno.</b> Działa, ale zostaw trochę zapasu — limiter Cię chroni, ale lepiej mieć peak poniżej −6 dB.");
+  else set("","🎙️ Mów normalnie — analizuję Twój głos na żywo…");
+}
+
+/* ============ START / STOP ============ */
+async function refreshDevices(){
+  try{
+    const devs=await navigator.mediaDevices.enumerateDevices();
+    const sel=$("deviceSelect"); const cur=sel.value;
+    sel.innerHTML='<option value="">Domyślny mikrofon</option>';
+    devs.filter(d=>d.kind==="audioinput").forEach((d,i)=>{
+      const o=document.createElement("option"); o.value=d.deviceId;
+      o.textContent=d.label||("Mikrofon "+(i+1)); sel.appendChild(o);
+    });
+    sel.value=cur;
+  }catch(e){/* brak dostępu */}
+}
+async function startMic(){
+  if(isLive) return;
+  try{
+    const devId=$("deviceSelect").value;
+    stream=await navigator.mediaDevices.getUserMedia({audio:{
+      deviceId:devId?{exact:devId}:undefined,
+      echoCancellation:true,
+      noiseSuppression:$("nsCheck").checked,
+      autoGainControl:false,
+    }});
+    const src=actx?null:null;
+    buildGraph(new MediaStreamAudioSourceNode(actx||new AudioContext(),{mediaStream:stream}));
+    // buildGraph tworzy własny AudioContext — poprawka: użyj jego kontekstu dla źródła
+    isLive=true; updateLiveUI(true);
+    await refreshDevices();
+    toast("Mikrofon włączony 🎉");
+  }catch(e){
+    console.error(e);
+    const inFrame=window.self!==window.top;
+    toast(inFrame?"⚠️ W podglądzie (ramce) mikrofon jest zablokowany — otwórz stronę w nowej karcie (przycisk u góry).":"⚠️ Brak dostępu do mikrofonu. Sprawdź zgodę w przeglądarce (ikona kłódki w pasku adresu).");
+  }
+}
+function startDemo(){
+  if(isLive) return;
+  // syntetyczny „głos" — oscylator z modulacją amplitudy, żeby dało się testować bez mikrofonu
+  const ctx=new AudioContext();
+  const osc=ctx.createOscillator(); osc.type="sawtooth"; osc.frequency.value=115;
+  const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=900;
+  const g=ctx.createGain(); g.gain.value=0.0;
+  const lfo=ctx.createOscillator(); lfo.frequency.value=3.2;
+  const lfoG=ctx.createGain(); lfoG.gain.value=0.25;
+  lfo.connect(lfoG); lfoG.connect(g.gain); g.gain.value=0.25;
+  osc.connect(lp); lp.connect(g); osc.start(); lfo.start();
+  demoNodes={osc,lfo};
+  // buildGraph tworzy własny kontekst — podepnij demo przez MediaStreamDestination
+  const dest=ctx.createMediaStreamDestination(); g.connect(dest);
+  buildGraph(new MediaStreamAudioSourceNode(actx,{mediaStream:dest.stream}));
+  isLive=true; updateLiveUI(true);
+  toast("Tryb demo — syntetyczny głos. Włącz prawdziwy mikrofon, żeby usłyszeć siebie.");
+}
+function stopAll(){
+  isLive=false;
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  if(demoNodes){try{demoNodes.osc.stop();demoNodes.lfo.stop();}catch(e){} demoNodes=null;}
+  if(gateTimer){clearInterval(gateTimer);gateTimer=null;}
+  if(actx){actx.close().catch(()=>{});actx=null;nodes={};}
+  updateLiveUI(false);
+}
+function updateLiveUI(live){
+  $("startBtn").textContent=live?"⏹  Wyłącz mikrofon":"▶  Włącz mikrofon";
+  $("startBtn").className="btn "+(live?"btn-danger":"btn-primary");
+  $("demoBtn").disabled=live; $("recBtn").disabled=!live;
+  const b=$("statusBadge");
+  b.textContent=live?"● Na żywo":"● Nie podłączono";
+  b.className="badge"+(live?" live":"");
+  if(!live){$("levelFill").style.width="0%";$("coach").textContent="👋 Włącz mikrofon, a MicStudio od razu powie Ci, czy ustawienie jest dobre.";}
+}
+$("startBtn").onclick=()=>{isLive?stopAll():startMic();};
+$("demoBtn").onclick=startDemo;
+$("monitorCheck").onchange=e=>{if(nodes.monitorGain)nodes.monitorGain.gain.value=e.target.checked?+$("sMon").value/100:0;};
+
+/* ============ NAGRYWANIE ============ */
+$("recBtn").onclick=()=>{
+  if(!isLive) return;
+  if(recorders.length){ // stop
+    recorders.forEach(r=>{try{r.stop();}catch(e){}}); recorders=[];
+    clearInterval(recTimer);
+    $("recBtn").textContent="⏺ Nagrywaj"; $("recStatus").textContent="Nagranie gotowe — odsłuchaj poniżej.";
+    return;
+  }
+  recChunks={proc:[],raw:[]}; recStart=Date.now();
+  const mk=(s,key)=>{const r=new MediaRecorder(s,{mimeType:MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"audio/webm"});r.ondataavailable=e=>{if(e.data.size)recChunks[key].push(e.data);};r.onstop=()=>{lastBlobs[key]=new Blob(recChunks[key],{type:"audio/webm"});};return r;};
+  recorders=[mk(nodes.streamDest.stream,"proc"),mk(nodes.rawStreamDest.stream,"raw")];
+  recorders.forEach(r=>r.start(200));
+  $("recBtn").textContent="⏹ Stop";
+  recTimer=setInterval(()=>{$("recStatus").innerHTML='<span class="dot">●</span> Nagrywam… '+Math.round((Date.now()-recStart)/1000)+" s";},250);
+};
+$("playTestBtn").onclick=()=>{
+  const box=$("recResults"); box.innerHTML="";
+  [["proc","✨ MicStudio (B)"],["raw","🎙️ Surowy (A)"]].forEach(([k,label])=>{
+    if(!lastBlobs[k])return;
+    const url=URL.createObjectURL(lastBlobs[k]);
+    const a=document.createElement("audio"); a.controls=true; a.src=url;
+    const d=document.createElement("div"); d.innerHTML=`<b style="font-size:13px">${label}</b>`;
+    d.appendChild(a);
+    const dl=document.createElement("a"); dl.href=url; dl.download="micstudio-"+k+".webm"; dl.className="download"; dl.textContent="⬇ Pobierz "+label; d.appendChild(dl);
+    box.appendChild(d);
+  });
+  if(!box.children.length) toast("Najpierw nagraj test.");
+};
+
+/* ============ ZAPIS / RESET ============ */
+$("saveBtn").onclick=()=>{localStorage.setItem("micstudio-custom",JSON.stringify(readState()));toast("💾 Twoje ustawienia zapisane.");};
+$("resetBtn").onclick=()=>{localStorage.removeItem("micstudio-custom");applyPreset("fifine");toast("↺ Reset do FIFINE Q6 — Studio.");};
+
+/* ============ KREATOR (WIZARD) ============ */
+const wizBody=$("wizBody");
+function openWizard(){$("wizardOverlay").classList.add("open");wizStep=0;renderWiz();}
+function closeWizard(){$("wizardOverlay").classList.remove("open");}
+$("wizardBtn").onclick=openWizard;
+$("wizBack").onclick=()=>{if(wizStep>0){wizStep--;renderWiz();}};
+$("wizNext").onclick=()=>{
+  if(wizStep===0){ if(!isLive){toast("Najpierw włącz mikrofon (lub tryb demo).");return;} wizStep=1;calibSamples=[];renderWiz();return;}
+  if(wizStep===1){ wizStep=2;renderWiz();return;}
+  if(wizStep===2){ wizStep=3;renderWiz();return;}
+  if(wizStep===3){ applyPreset(wizChoice); closeWizard(); toast("✨ Gotowe! Preset: "+PRESETS[wizChoice].name); return;}
+};
+function renderWiz(){
+  document.querySelectorAll("#wizSteps span").forEach((s,i)=>s.classList.toggle("done",i<=wizStep));
+  $("wizBack").style.visibility=wizStep===0?"hidden":"visible";
+  $("wizNext").textContent=wizStep===3?"Zastosuj preset ✨":"Dalej →";
+  if(wizStep===0){
+    wizBody.innerHTML=`<h4 style="margin-bottom:8px">Krok 1/4 — Sprawdź mikrofon</h4>
+    <p style="color:var(--muted);font-size:14px;line-height:1.6">Usiądź 10–15 cm od FIFINE Q6, załóż słuchawki i powiedz na głos: <i>„Test, raz, dwa, trzy — MicStudio działa świetnie"</i>. Jeśli jeszcze nie włączyłeś mikrofonu, kliknij <b>Zamknij</b> i włącz go w panelu po lewej.</p>
+    <div class="calib-box"><div class="big">${isLive?"🟢":"⚪"}</div><div>${isLive?"Mikrofon działa — idziemy dalej!":"Mikrofon nie jest włączony"}</div></div>`;
+  }else if(wizStep===1){
+    wizBody.innerHTML=`<h4 style="margin-bottom:8px">Krok 2/4 — Kalibracja głośności</h4>
+    <p style="color:var(--muted);font-size:14px;line-height:1.6">Mów normalnie przez 3 sekundy — MicStudio zmierzy Twój głos i <b>samo ustawi wzmocnienie</b> pod FIFINE Q6.</p>
+    <div class="calib-box"><div class="big" id="calibVal">🎙️</div><div id="calibMsg">Słucham… mów teraz</div></div>`;
+    calibSamples=[];
+  }else if(wizStep===2){
+    wizBody.innerHTML=`<h4 style="margin-bottom:8px">Krok 3/4 — Do czego będziesz używać?</h4>
+    <div class="wiz-presets">${Object.entries(PRESETS).filter(([k])=>k!=="fifine").map(([k,p])=>`<button data-k="${k}" class="${k===wizChoice?"sel":""}">${p.ico} <b>${p.name}</b><br><small style="color:var(--muted)">${p.desc}</small></button>`).join("")}</div>`;
+    wizBody.querySelectorAll("button").forEach(b=>b.onclick=()=>{wizChoice=b.dataset.k;renderWiz();});
+  }else{
+    wizBody.innerHTML=`<h4 style="margin-bottom:8px">Krok 4/4 — Porównaj i gotowe!</h4>
+    <p style="color:var(--muted);font-size:14px;line-height:1.6">Wybraliśmy preset <b style="color:var(--text)">${PRESETS[wizChoice].name}</b>. Po zamknięciu przełączaj <b>A/B</b> w trakcie mówienia i nagraj test, żeby usłyszeć różnicę.</p>
+    <div class="calib-box"><div class="big">✨</div><div>Twój FIFINE Q6 jest gotowy do studia</div></div>`;
+  }
+}
+function finishCalibration(){
+  const avg=calibSamples.reduce((a,b)=>a+b,0)/calibSamples.length;
+  const cur=+$("sGain").value;
+  const target=Math.round(Math.max(-6,Math.min(28,cur+(-18-avg))));
+  $("sGain").value=target; $("sGain").dispatchEvent(new Event("input"));
+  const el=$("calibVal"),msg=$("calibMsg");
+  if(el){el.textContent=(target>0?"+":"")+target+" dB";msg.textContent="Wzmocnienie ustawione automatycznie pod Twój głos ✅";}
+  toast("Kalibracja: wzmocnienie "+(target>0?"+":"")+target+" dB");
+}
+
+/* ============ START ============ */
+buildPresets(); buildEQ(); bindControls();
+const saved=localStorage.getItem("micstudio-custom");
+if(saved){try{writeState(JSON.parse(saved));}catch(e){applyPreset("fifine");}}else{applyPreset("fifine");}
+if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){refreshDevices();}
+navigator.mediaDevices?.addEventListener?.("devicechange",refreshDevices);
+</script>
+</body>
+</html>

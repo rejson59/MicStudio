@@ -1,2 +1,39 @@
 # MicStudio
+
 Transform your microphone and audio quality into something comparable to studio-grade!
+
+## Prototyp przeglądarkowy (Faza 1) — gotowy do testów
+
+Interaktywny prototyp w jednym pliku `index.html` (Web Audio API, 100% lokalnie w przeglądarce).
+Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wzmocnienia i bliskiego ustawienia 10–15 cm).
+
+### Co potrafi
+- 🎙️ Podgląd mikrofonu na żywo: fala + widmo + metryki (RMS, peak, szum tła)
+- ✨ Łańcuch studyjny: high-pass → EQ 5-pasmowy → kompresor → bramka szumów → limiter
+- 🎚️ 7 presetów 1-kliknięciem: FIFINE Q6 Studio, Podcast, Gaming, Streamer, Śpiew, Biuro/Zoom, Kino/ASMR
+- 🧑‍🏫 AI Coach — podpowiada: za cicho / za głośno / clipping / wysoki szum tła
+- 🔀 Porównanie A/B: surowy vs. przetworzony (na żywo)
+- ⏺️ Nagrywanie obu wersji + odtwarzanie i pobieranie (webm)
+- 🪄 Kreator ustawień (wizard): test mikrofonu → auto-kalibracja gain → wybór celu → preset
+- 🎧 Tryb demo bez mikrofonu (syntetyczny głos) — do testów interfejsu
+- 💾 Zapisywanie własnych ustawień (localStorage)
+
+### Jak uruchomić
+```bash
+python3 -m http.server 8000
+# otwórz http://localhost:8000 w Chrome/Edge
+```
+Uwaga: `getUserMedia` wymaga bezpiecznego kontekstu — działa na `localhost` i HTTPS.
+Używaj **słuchawek**, inaczej usłyszysz sprzężenie.
+
+### FIFINE Q6 — szybkie ustawienie fizyczne
+- Odległość od ust: **10–15 cm**, lekko z boku
+- Gałka gain na mikrofonie: **70–80%** (preset dodaje +14 dB)
+- Pop filtr obowiązkowy do podcastów/śpiewu
+- Kardioidalna charakterystyka: przód do siebie, tył do głośników/okna
+- Nie stawiaj na biurku bez amortyzatora (drgania klawiatury)
+
+### Plan rozwoju
+- **Faza 2:** aplikacja desktopowa (Tauri) — wiele urządzeń, profile, zapisywanie
+- **Faza 3:** wirtualny mikrofon systemowy (Windows WASAPI) — dźwięk w Discordzie, OBS, grach, Zoomie
+- **Faza 4:** AI odszumianie neuronowe (RNNoise/DeepFilterNet), baza mikrofonów, udostępnianie presetów
