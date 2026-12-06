@@ -104,22 +104,76 @@ footer .card{font-size:13px}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
 .kbd{background:#0d1119;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:12px}
+/* MicStudio — restrained studio console */
+:root{
+  --bg:#111210;--bg2:#171815;--card:#1b1c19;--card2:#20211d;--line:#30312b;
+  --text:#efefe8;--muted:#a2a398;--accent:#b4d47a;--accent2:#d0dfaa;
+  --green:#a9ce73;--red:#e27769;--amber:#d9b36c;--radius:11px;
+}
+body{background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.005em}
+a{color:var(--accent2)}
+header{position:relative;background:var(--bg);backdrop-filter:none;border-color:var(--line);padding:18px clamp(18px,3vw,42px)}
+.logo{gap:12px}.logo-icon{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#1a1b17;box-shadow:none;font-size:0}
+.logo-icon::after{content:"M";font-size:16px;font-weight:800;letter-spacing:-.06em}
+.logo h1{font-size:20px;letter-spacing:-.04em}.logo h1 span{color:var(--text);background:none}
+.logo p{font-size:12px;letter-spacing:.01em;color:var(--muted)}
+.badges{gap:7px}.badge{background:transparent;border-color:var(--line);border-radius:7px;padding:6px 9px;font-size:11px}
+.badge.live{color:var(--accent);border-color:#53683a}.badge.live::before{color:var(--accent)}
+main{max-width:1580px;padding:24px clamp(18px,3vw,42px) 30px;grid-template-columns:minmax(250px, .78fr) minmax(400px,1.45fr) minmax(290px,1fr);gap:12px;align-items:start}
+main>div{gap:12px!important;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:none}
+.card h2{font-size:12px;font-weight:650;text-transform:none;letter-spacing:.01em;color:var(--text);margin-bottom:16px;gap:0}
+.card h2::after{display:none}
+.btn{border-radius:8px;font-weight:600;transition:background .16s,border-color .16s,color .16s,transform .16s;box-shadow:none}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:#191b15}.btn-primary:hover{background:#c5df91;filter:none}
+.btn-primary:disabled{background:#5a5c52;color:#a6a79d;opacity:.7}
+.btn-ghost{background:#242520;color:var(--text);border:1px solid #3b3c35}.btn-ghost:hover{border-color:#747769;background:#2b2c26}
+.btn-danger{background:#3a2723;color:#f0b3a8;border:1px solid #694039}.btn-sm{border-radius:7px}
+select,input[type=text]{background:#151613;border-color:#393a34;border-radius:7px;color:var(--text)}
+select:focus{border-color:var(--accent)}
+label.chk{color:#c2c3b9}input[type=checkbox]{accent-color:var(--accent)}
+.presets{gap:6px}.preset{background:#171815;border-color:#353630;border-radius:8px;padding:10px;min-height:74px}
+.preset:hover{border-color:#717766;transform:none}.preset.active{border-color:var(--accent);background:#b4d47a12;box-shadow:inset 2px 0 var(--accent)}
+.preset .ico{display:none}.preset b{font-size:12px;margin:0 0 4px}.preset small{font-size:10px;line-height:1.4}
+canvas#viz{height:250px;background:#121310;border-color:#353630;border-radius:8px}
+.meters{gap:6px;margin-top:10px}.meter{background:transparent;border:0;border-left:1px solid var(--line);border-radius:0;padding:5px 9px;text-align:left}.meter:first-child{border-left:0;padding-left:0}
+.meter b{font-size:16px;font-weight:600}.meter small{font-size:9px;letter-spacing:.08em}
+.levelbar{height:5px;border:0;background:#30312b;margin-top:10px}.levelbar>div{background:var(--accent)}.levelbar::after{background:#77786c}
+.coach{background:#171815;border:1px solid #353630;border-left:2px solid #6a6c61;border-radius:7px;margin-top:13px;padding:10px 12px;font-size:12px;color:#d6d7ce}.coach b{color:var(--accent2)}
+.coach.warn{border-left-color:var(--amber)}.coach.bad{border-left-color:var(--red)}.coach.good{border-left-color:var(--accent)}
+.slider-row{margin-bottom:16px}.slider-row .top{font-size:12px;color:#d9dacf}.slider-row .top span:last-child{color:var(--accent);font-weight:600}
+input[type=range]{accent-color:var(--accent)}
+.eq-grid{gap:0 12px}.eq-band small{font-size:10px}.eq-band b{color:var(--accent);font-weight:600}
+.section-title{font-size:10px;letter-spacing:.08em}.tip{background:#171815;border-color:#353630;border-radius:7px;color:#c2c3b9;font-size:12px;padding:9px 10px}.tip b{color:var(--text)}
+.ab-toggle{background:#141512;border-color:#373831;border-radius:8px}.ab-toggle button{border-radius:6px;color:var(--muted);font-weight:600}.ab-toggle button.active{background:#35372f;color:var(--text)}
+.rec-status{font-size:12px}audio{height:34px}.download{color:var(--accent);font-size:12px}
+footer{max-width:1580px;padding:0 clamp(18px,3vw,42px) 30px;font-size:12px}footer .card{background:transparent;padding:12px 0;border:0;border-top:1px solid var(--line);border-radius:0}
+.modal-overlay{background:#080906d9;backdrop-filter:blur(3px)}.modal{background:#1b1c19;border-color:#3a3b34;border-radius:12px;padding:24px}.steps span.done{background:var(--accent)}
+.wiz-presets button{background:#171815;border-radius:8px}.wiz-presets button.sel{border-color:var(--accent);background:#b4d47a12}.calib-box{background:#171815;border-color:#353630;border-radius:8px}
+.toast{background:#272822;border:1px solid #55574c;border-radius:8px;box-shadow:0 8px 24px #0005}
+.hint{font-size:11px}.kbd{background:#22231e;border-color:#3c3d35}
+#diagBox{font-size:11px;color:var(--muted)}
+#recResults{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#recResults>div{min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px;background:#171815}#recResults b{font-size:11px!important;font-weight:600;color:#d8d9cf}.download-row{display:flex;gap:12px;align-items:center;margin-top:5px}.wav-download{padding:0;border:0;background:none;cursor:pointer;font:inherit}#recResults .download{display:inline-block;margin-top:0}
+@media(max-width:1120px){main{grid-template-columns:minmax(230px,.8fr) minmax(360px,1.3fr)}main>div:last-child{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1fr;align-items:start}main>div:last-child>section:last-child{display:none}}
+@media(max-width:720px){header{padding:14px 16px}.badges .badge:not(#statusBadge){display:none}main{padding:14px 12px 22px;grid-template-columns:1fr;gap:10px}main>div{gap:10px!important}main>div:last-child{grid-column:auto;display:flex!important}canvas#viz{height:190px}.meters{grid-template-columns:repeat(2,1fr)}.meter:nth-child(3){border-left:0;padding-left:0}#recResults{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
 <header>
   <div class="logo">
-    <div class="logo-icon">🎙️</div>
+    <div class="logo-icon" aria-hidden="true"></div>
     <div>
       <h1>Mic<span>Studio</span></h1>
-      <p>Studio / kino z Twojego mikrofonu — bez wiedzy audio</p>
+      <p>Prosty panel do ustawienia mikrofonu</p>
     </div>
   </div>
   <div class="badges">
-    <span class="badge">Mikrofon: <b>FIFINE Q6</b></span>
-    <span class="badge">Windows • Przeglądarka</span>
-    <span class="badge" id="statusBadge">● Nie podłączono</span>
+    <span class="badge">FIFINE Q6</span>
+    <span class="badge">Przeglądarka · Windows</span>
+    <span class="badge" id="statusBadge">Nie podłączono</span>
   </div>
 </header>
 
@@ -127,35 +181,35 @@ footer .card{font-size:13px}
   <!-- LEWA KOLUMNA -->
   <div style="display:flex;flex-direction:column;gap:16px">
     <section class="card">
-      <h2>🎛️ Mikrofon</h2>
+      <h2>Wejście audio</h2>
       <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">Wybierz urządzenie</label>
       <select id="deviceSelect"><option value="">Domyślny mikrofon</option></select>
       <div style="height:10px"></div>
-      <button class="btn btn-primary" id="startBtn">▶ &nbsp;Włącz mikrofon</button>
+      <button class="btn btn-primary" id="startBtn">Włącz mikrofon</button>
       <div style="height:8px"></div>
-      <button class="btn btn-ghost" id="demoBtn">▶ Tryb demo (bez mikrofonu)</button>
+      <button class="btn btn-ghost" id="demoBtn">Tryb demonstracyjny</button>
       <div style="height:8px"></div>
-      <button class="btn btn-ghost" id="wizardBtn">✨ &nbsp;Kreator ustawień (5 min)</button>
+      <button class="btn btn-ghost" id="wizardBtn">Kreator ustawień · 5 min</button>
       <label class="chk"><input type="checkbox" id="nsCheck" checked> Wbudowane odszumianie przeglądarki</label>
       <label class="chk"><input type="checkbox" id="monitorCheck" checked> Podgląd na słuchawkach (monitor)</label>
       <p class="hint">⚠️ Używaj <b>słuchawek</b>, inaczej usłyszysz sprzężenie. Przeglądarka poprosi o zgodę na mikrofon — kliknij <b>Zezwól</b>.</p>
       <div style="height:10px"></div>
-      <button class="btn btn-ghost btn-sm" id="diagBtn" style="width:100%">🔍 Diagnostyka mikrofonu</button>
+      <button class="btn btn-ghost btn-sm" id="diagBtn" style="width:100%">Diagnostyka mikrofonu</button>
       <div class="tip" id="diagBox" style="margin-top:10px;white-space:pre-line">Kliknij „Diagnostyka", jeśli mikrofon nie rusza — pokaże dokładną przyczynę.</div>
     </section>
 
     <section class="card">
-      <h2>🎚️ Presety — 1 kliknięcie</h2>
+      <h2>Profile dźwięku</h2>
       <div class="presets" id="presetGrid"></div>
       <div style="height:10px"></div>
       <div class="row">
-        <button class="btn btn-ghost btn-sm" id="saveBtn">💾 Zapisz moje</button>
-        <button class="btn btn-ghost btn-sm" id="resetBtn">↺ Reset</button>
+        <button class="btn btn-ghost btn-sm" id="saveBtn">💾 Zapisz profil</button>
+        <button class="btn btn-ghost btn-sm" id="resetBtn">Resetuj</button>
       </div>
     </section>
 
     <section class="card">
-      <h2>🎧 FIFINE Q6 — ustawienie fizyczne</h2>
+      <h2>Ustawienie mikrofonu</h2>
       <div class="tip"><b>Odległość:</b> 10–15 cm od ust, lekko z boku (nie prosto w membranę).</div>
       <div class="tip"><b>Gain na mikrofonie:</b> 70–80% (gałka z tyłu). Q6 jest cichy — potrzebuje mocnego wzmocnienia, dlatego preset ma +14 dB.</div>
       <div class="tip"><b>Pop filtr:</b> obowiązkowy do podcastów i śpiewu — Q6 łapie „p" i „b" mocno.</div>
@@ -167,7 +221,7 @@ footer .card{font-size:13px}
   <!-- ŚRODKOWA KOLUMNA -->
   <div style="display:flex;flex-direction:column;gap:16px">
     <section class="card">
-      <h2>📡 Podgląd na żywo</h2>
+      <h2>Poziom sygnału</h2>
       <canvas id="viz" width="900" height="220"></canvas>
       <div class="levelbar"><div id="levelFill"></div></div>
       <div class="meters">
@@ -180,19 +234,19 @@ footer .card{font-size:13px}
     </section>
 
     <section class="card">
-      <h2>🔀 Porównanie A / B</h2>
+      <h2>Porównanie sygnału</h2>
       <div class="ab-toggle">
-        <button id="abRaw">A — Surowy (oryginał)</button>
-        <button id="abProc" class="active">B — MicStudio ✨</button>
+        <button id="abRaw">A · Bez obróbki</button>
+        <button id="abProc" class="active">B · MicStudio</button>
       </div>
       <p class="hint">Przełączaj w trakcie mówienia, żeby usłyszeć różnicę. Tryb B to pełny łańcuch: EQ → kompresor → bramka → limiter.</p>
     </section>
 
     <section class="card">
-      <h2>⏺️ Nagrywanie i test</h2>
+      <h2>Nagranie testowe</h2>
       <div class="row">
-        <button class="btn btn-danger" id="recBtn" disabled>⏺ Nagrywaj</button>
-        <button class="btn btn-ghost" id="playTestBtn" disabled>🔊 Odtwórz test</button>
+        <button class="btn btn-danger" id="recBtn" disabled>Nagraj test</button>
+        <button class="btn btn-ghost" id="playTestBtn" disabled>Odtwórz test</button>
       </div>
       <div class="rec-status" id="recStatus">Nagraj 5–10 sekund mówienia i porównaj jakość.</div>
       <div id="recResults"></div>
@@ -202,23 +256,23 @@ footer .card{font-size:13px}
   <!-- PRAWA KOLUMNA -->
   <div style="display:flex;flex-direction:column;gap:16px">
     <section class="card">
-      <h2>🎚️ Wzmocnienie i dynamika</h2>
-      <div class="slider-row"><div class="top"><span>🔊 Wzmocnienie wejścia (Gain)</span><span id="vGain">+14 dB</span></div><input type="range" id="sGain" min="-12" max="30" step="1" value="14"></div>
-      <div class="slider-row"><div class="top"><span>🚪 Bramka szumów (Gate)</span><span id="vGate">-42 dB</span></div><input type="range" id="sGate" min="-60" max="-20" step="1" value="-42"></div>
-      <div class="slider-row"><div class="top"><span>🗜️ Kompresor — próg</span><span id="vCompT">-20 dB</span></div><input type="range" id="sCompT" min="-40" max="0" step="1" value="-20"></div>
-      <div class="slider-row"><div class="top"><span>🗜️ Kompresor — siła (ratio)</span><span id="vCompR">3.0 : 1</span></div><input type="range" id="sCompR" min="1" max="10" step="0.5" value="3"></div>
-      <div class="slider-row"><div class="top"><span>🛡️ Limiter (ochrona przed clippingiem)</span><span id="vLim">-3 dB</span></div><input type="range" id="sLim" min="-12" max="0" step="1" value="-3"></div>
-      <div class="slider-row"><div class="top"><span>🎧 Głośność podglądu</span><span id="vMon">80%</span></div><input type="range" id="sMon" min="0" max="100" step="1" value="80"></div>
+      <h2>Dynamika</h2>
+      <div class="slider-row"><div class="top"><span>Wzmocnienie wejścia</span><span id="vGain">+14 dB</span></div><input type="range" id="sGain" min="-12" max="30" step="1" value="14"></div>
+      <div class="slider-row"><div class="top"><span>Bramka szumów</span><span id="vGate">-42 dB</span></div><input type="range" id="sGate" min="-60" max="-20" step="1" value="-42"></div>
+      <div class="slider-row"><div class="top"><span>Kompresor · próg</span><span id="vCompT">-20 dB</span></div><input type="range" id="sCompT" min="-40" max="0" step="1" value="-20"></div>
+      <div class="slider-row"><div class="top"><span>Kompresor · siła</span><span id="vCompR">3.0 : 1</span></div><input type="range" id="sCompR" min="1" max="10" step="0.5" value="3"></div>
+      <div class="slider-row"><div class="top"><span>Limiter · ochrona przed przesterem</span><span id="vLim">-3 dB</span></div><input type="range" id="sLim" min="-12" max="0" step="1" value="-3"></div>
+      <div class="slider-row"><div class="top"><span>Głośność odsłuchu</span><span id="vMon">80%</span></div><input type="range" id="sMon" min="0" max="100" step="1" value="80"></div>
     </section>
 
     <section class="card">
-      <h2>🎛️ Equalizer (5 pasm)</h2>
+      <h2>Korektor · 5 pasm</h2>
       <div class="eq-grid" id="eqGrid"></div>
       <p class="hint">Wskazówka: suwaki w górę = więcej danego zakresu. Do głosu najważniejsze to 100 Hz (ciepło), 250 Hz (pełnia) i 3,5 kHz (klarowność).</p>
     </section>
 
     <section class="card">
-      <h2>💡 Jak używać?</h2>
+      <h2>W skrócie</h2>
       <div class="tip">1. Włącz mikrofon i załóż słuchawki.<br>2. Wybierz preset pod swój cel.<br>3. Mów normalnie i patrz na <b>AI Coach</b>.<br>4. Nagraj test i porównaj A/B.<br>5. Gotowe — w pełnej wersji ten dźwięk pójdzie do Discorda / OBS / gier jako wirtualny mikrofon.</div>
     </section>
   </div>
@@ -535,51 +589,89 @@ function stopAll(){
   updateLiveUI(false);
 }
 function updateLiveUI(live){
-  $("startBtn").textContent=live?"⏹  Wyłącz mikrofon":"▶  Włącz mikrofon";
+  $("startBtn").textContent=live?"Wyłącz mikrofon":"Włącz mikrofon";
   $("startBtn").className="btn "+(live?"btn-danger":"btn-primary");
   $("demoBtn").disabled=live; $("recBtn").disabled=!live;
   const b=$("statusBadge");
-  b.textContent=live?"● Na żywo":"● Nie podłączono";
+  b.textContent=live?"Mikrofon aktywny":"Nie podłączono";
   b.className="badge"+(live?" live":"");
-  if(!live){$("levelFill").style.width="0%";$("coach").textContent="👋 Włącz mikrofon, a MicStudio od razu powie Ci, czy ustawienie jest dobre.";}
+  if(!live){$("levelFill").style.width="0%";$("coach").textContent="Włącz mikrofon, aby zobaczyć poziom sygnału i wskazówki.";}
 }
 $("startBtn").onclick=()=>{isLive?stopAll():startMic();};
 $("demoBtn").onclick=startDemo;
 $("monitorCheck").onchange=e=>{if(nodes.monitorGain)nodes.monitorGain.gain.value=e.target.checked?+$("sMon").value/100:0;};
 
 /* ============ NAGRYWANIE ============ */
+function pcmWav(audioBuffer){
+  const channels=Math.min(audioBuffer.numberOfChannels,2),frames=audioBuffer.length;
+  const bytesPerSample=2,blockAlign=channels*bytesPerSample;
+  const out=new ArrayBuffer(44+frames*blockAlign),view=new DataView(out);
+  const write=(offset,text)=>{for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i));};
+  write(0,"RIFF");view.setUint32(4,36+frames*blockAlign,true);write(8,"WAVE");write(12,"fmt ");
+  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);
+  view.setUint32(24,audioBuffer.sampleRate,true);view.setUint32(28,audioBuffer.sampleRate*blockAlign,true);
+  view.setUint16(32,blockAlign,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,frames*blockAlign,true);
+  const data=Array.from({length:channels},(_,i)=>audioBuffer.getChannelData(i));let offset=44;
+  for(let i=0;i<frames;i++)for(let ch=0;ch<channels;ch++){
+    const sample=Math.max(-1,Math.min(1,data[ch][i]));view.setInt16(offset,sample<0?sample*0x8000:sample*0x7fff,true);offset+=2;
+  }
+  return new Blob([out],{type:"audio/wav"});
+}
+async function downloadWav(key){
+  const blob=lastBlobs[key];if(!blob)return;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const decoded=await ctx.decodeAudioData(await blob.arrayBuffer());
+    const wav=pcmWav(decoded);await ctx.close();
+    const url=URL.createObjectURL(wav),a=document.createElement("a");
+    a.href=url;a.download="micstudio-"+key+".wav";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }catch(e){console.error(e);toast("Nie udało się przygotować WAV. Pobierz wersję WebM.");}
+}
+function showRecordings(){
+  const box=$("recResults");box.innerHTML="";
+  [["proc","Przetworzony · MicStudio"],["raw","Surowy · bez obróbki"]].forEach(([key,label])=>{
+    const blob=lastBlobs[key];if(!blob)return;
+    const url=URL.createObjectURL(blob),card=document.createElement("div");
+    const title=document.createElement("b");title.textContent=label;card.appendChild(title);
+    const player=document.createElement("audio");player.controls=true;player.src=url;card.appendChild(player);
+    const links=document.createElement("div");links.className="download-row";
+    const webm=document.createElement("a");webm.href=url;webm.download="micstudio-"+key+".webm";webm.className="download";webm.textContent="WebM";links.appendChild(webm);
+    const wav=document.createElement("button");wav.type="button";wav.className="download wav-download";wav.textContent="Pobierz WAV";wav.onclick=()=>downloadWav(key);links.appendChild(wav);
+    card.appendChild(links);box.appendChild(card);
+  });
+  $("playTestBtn").disabled=!lastBlobs.proc&&!lastBlobs.raw;
+}
 $("recBtn").onclick=()=>{
-  if(!isLive) return;
-  if(recorders.length){ // stop
-    recorders.forEach(r=>{try{r.stop();}catch(e){}}); recorders=[];
-    clearInterval(recTimer);
-    $("recBtn").textContent="⏺ Nagrywaj"; $("recStatus").textContent="Nagranie gotowe — odsłuchaj poniżej.";
+  if(!isLive)return;
+  if(recorders.length){
+    recorders.forEach(r=>{try{if(r.state!=="inactive")r.stop();}catch(e){}});
+    recorders=[];clearInterval(recTimer);
+    $("recBtn").textContent="Nagraj ponownie";$("recStatus").textContent="Gotowe. Odsłuchaj wersje i pobierz WAV lub WebM.";
     return;
   }
-  recChunks={proc:[],raw:[]}; recStart=Date.now();
-  const mk=(s,key)=>{const r=new MediaRecorder(s,{mimeType:MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"audio/webm"});r.ondataavailable=e=>{if(e.data.size)recChunks[key].push(e.data);};r.onstop=()=>{lastBlobs[key]=new Blob(recChunks[key],{type:"audio/webm"});};return r;};
+  lastBlobs={proc:null,raw:null};recChunks={proc:[],raw:[]};recStart=Date.now();
+  $("playTestBtn").disabled=true;$("recResults").innerHTML="";
+  const mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"audio/webm";
+  const mk=(stream,key)=>{
+    const recorder=new MediaRecorder(stream,{mimeType:mime});
+    recorder.ondataavailable=e=>{if(e.data.size)recChunks[key].push(e.data);};
+    recorder.onstop=()=>{lastBlobs[key]=new Blob(recChunks[key],{type:mime});if(lastBlobs.proc&&lastBlobs.raw)showRecordings();};
+    return recorder;
+  };
   recorders=[mk(nodes.streamDest.stream,"proc"),mk(nodes.rawStreamDest.stream,"raw")];
   recorders.forEach(r=>r.start(200));
-  $("recBtn").textContent="⏹ Stop";
-  recTimer=setInterval(()=>{$("recStatus").innerHTML='<span class="dot">●</span> Nagrywam… '+Math.round((Date.now()-recStart)/1000)+" s";},250);
+  $("recBtn").textContent="Zatrzymaj nagranie";
+  $("recStatus").textContent="Nagrywam… 0 s";
+  recTimer=setInterval(()=>{$("recStatus").textContent="Nagrywam… "+Math.round((Date.now()-recStart)/1000)+" s";},250);
 };
 $("playTestBtn").onclick=()=>{
-  const box=$("recResults"); box.innerHTML="";
-  [["proc","✨ MicStudio (B)"],["raw","🎙️ Surowy (A)"]].forEach(([k,label])=>{
-    if(!lastBlobs[k])return;
-    const url=URL.createObjectURL(lastBlobs[k]);
-    const a=document.createElement("audio"); a.controls=true; a.src=url;
-    const d=document.createElement("div"); d.innerHTML=`<b style="font-size:13px">${label}</b>`;
-    d.appendChild(a);
-    const dl=document.createElement("a"); dl.href=url; dl.download="micstudio-"+k+".webm"; dl.className="download"; dl.textContent="⬇ Pobierz "+label; d.appendChild(dl);
-    box.appendChild(d);
-  });
-  if(!box.children.length) toast("Najpierw nagraj test.");
+  if(!lastBlobs.proc&&!lastBlobs.raw){toast("Najpierw nagraj krótki test.");return;}
+  showRecordings();
 };
 
 /* ============ ZAPIS / RESET ============ */
 $("saveBtn").onclick=()=>{localStorage.setItem("micstudio-custom",JSON.stringify(readState()));toast("💾 Twoje ustawienia zapisane.");};
-$("resetBtn").onclick=()=>{localStorage.removeItem("micstudio-custom");applyPreset("fifine");toast("↺ Reset do FIFINE Q6 — Studio.");};
+$("resetBtn").onclick=()=>{localStorage.removeItem("micstudio-custom");applyPreset("fifine");toast("Resetuj do FIFINE Q6 — Studio.");};
 
 /* ============ KREATOR (WIZARD) ============ */
 const wizBody=$("wizBody");
