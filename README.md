@@ -9,6 +9,8 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 
 ### Co potrafi
 - 🎙️ Podgląd mikrofonu na żywo: fala + widmo + metryki (RMS, peak, szum tła)
+- 🔌 Wybór mikrofonu i słuchawek/głośników; zmianę wejścia można wykonać bez resetowania profilu, a po odłączeniu urządzenia aplikacja próbuje wrócić do domyślnego mikrofonu
+- 🔊 Odsłuch MicStudio można skierować do wybranego wyjścia audio (wspierające przeglądarki); wybór urządzeń i preferencje są zapamiętywane lokalnie
 - ✨ Łańcuch studyjny: high-pass → EQ 5-pasmowy → kompresor → bramka szumów → limiter
 - 🎚️ Presety 1-kliknięciem: domyślny profil Studio bez obróbki, FIFINE Q6 z EQ i łagodnym wyrównaniem głosu, opcjonalny Studio · równy poziom, Podcast, Broadcast · ciepły EQ, Gaming, Streamer, Śpiew, Biuro/Zoom, Kino/ASMR
 - 🎼 Eksperymentalne dostrajanie śpiewu w profilu Śpiew: strojenie na żywo i orientacyjne wykrywanie skali; dodaje ok. 33–36 ms opóźnienia algorytmu
@@ -24,6 +26,12 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 
 ### Wersja z cache-bustingiem
 Jeśli GitHub Pages lub przeglądarka nadal pokazuje starą wersję, otwórz bezpośrednio `https://rejson59.github.io/MicStudio/autotune.html` (build Voice v1).
+
+### Urządzenia audio i odsłuch
+- Listę mikrofonów odświeża podłączenie/odłączenie urządzenia. Możesz przełączyć wejście w trakcie sesji bez resetowania EQ, profilu ani suwaków; przy odłączeniu aktywnego mikrofonu aplikacja spróbuje wrócić do wejścia domyślnego.
+- Możesz skierować odsłuch MicStudio do słuchawek lub głośników. Wybór wyjścia zależy od obsługi przeglądarki i może wymagać zgody w oknie systemowym. Jeśli nie jest obsługiwany, aplikacja używa wyjścia domyślnego.
+- Domyślne wyjście zachowuje najkrótszą ścieżkę monitoringu. Osobne wyjście może dodać opóźnienie; do mówienia na żywo najlepiej używać słuchawek i sprawdzić odsłuch.
+- Zapamiętane identyfikatory urządzeń są lokalne dla tej przeglądarki. Przeglądarka lub system może je zmienić — wtedy trzeba ponownie wybrać urządzenie.
 
 ### Jak uruchomić
 ```bash
