@@ -167,6 +167,7 @@
 /* ============ PRESETY ============ */
 const PRESETS = {
   discordStudio: {name:"Studio · czysty sygnał", ico:"◉", desc:"Otwarty mikrofon bez EQ, kompresji, bramki i filtrów przeglądarki.", gain:0, gate:-60, compT:0, compR:1, lim:0, mon:80, eq:[0,0,0,0,0]},
+  voiceLevel: {name:"Studio · równy poziom", ico:"🎚️", desc:"Łagodna kompresja i limiter wyrównują głośne sylaby; bez filtrów przeglądarki.", gain:0, gate:-60, compT:-24, compR:2.5, lim:-3, mon:80, eq:[0,0,0,0,0]},
   fifine:  {name:"FIFINE Q6 — Studio", ico:"🎙️", desc:"Dostrojony pod Twój mikrofon. Ciepło + klarowność.", gain:14, gate:-42, compT:-20, compR:3, lim:-3, mon:80, eq:[3,2,0,4,2]},
   podcast: {name:"Podcast", ico:"🎧", desc:"Ciepły, pełny głos jak w radiu. Do rozmów i nagrań.", gain:14, gate:-44, compT:-22, compR:3.5, lim:-3, mon:80, eq:[4,3,0,3,2]},
   gaming:  {name:"Gaming / Komunikacja", ico:"🎮", desc:"Wyraźny głos na Discordzie, szum klawiatury wyciszony.", gain:16, gate:-38, compT:-18, compR:2.5, lim:-2, mon:85, eq:[2,1,1,6,3]},
@@ -237,7 +238,8 @@ function bindControls(){
 function applyPreset(key){
   currentPreset=key; const p=PRESETS[key];
   const clean=key==="discordStudio";
-  if(clean){
+  const naturalInput=clean||key==="voiceLevel";
+  if(naturalInput){
     if(!$('nsCheck').disabled) savedNoiseSuppression=$('nsCheck').checked;
     $('nsCheck').checked=false; $('nsCheck').disabled=true;
   }else{
@@ -249,7 +251,7 @@ function applyPreset(key){
   p.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});
   buildPresets();
   if(nodes.processedGain) setBypass(clean);
-  if(isLive) applyMicConstraints(clean);
+  if(isLive) applyMicConstraints(naturalInput);
 }
 function readState(){return {gain:+$("sGain").value,gate:+$("sGate").value,compT:+$("sCompT").value,compR:+$("sCompR").value,lim:+$("sLim").value,mon:+$("sMon").value,eq:EQ_BANDS.map((_,i)=>+$("eq"+i).value)};}
 function writeState(s){$("sGain").value=s.gain;$("sGate").value=s.gate;$("sCompT").value=s.compT;$("sCompR").value=s.compR;$("sLim").value=s.lim;$("sMon").value=s.mon;["sGain","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));s.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});}
@@ -272,6 +274,7 @@ function buildGraph(mediaStream){
   n.monitorGain=actx.createGain();
   n.analyserIn=actx.createAnalyser(); n.analyserIn.fftSize=2048;
   n.analyserOut=actx.createAnalyser(); n.analyserOut.fftSize=2048;
+  n.analysisMute=actx.createGain(); n.analysisMute.gain.value=0;
   n.waveformBuffer=new Float32Array(n.analyserOut.fftSize);
   n.spectrumBuffer=new Uint8Array(n.analyserOut.frequencyBinCount);
   n.streamDest=actx.createMediaStreamDestination(); n.rawStreamDest=actx.createMediaStreamDestination(); n.rawRecGain=actx.createGain();
@@ -284,7 +287,9 @@ function buildGraph(mediaStream){
   n.processedGain.connect(n.masterGain);
   n.inputGain.connect(n.rawGain); n.rawGain.connect(n.masterGain);
   n.masterGain.connect(n.analyserOut);
-  n.analyserOut.connect(n.monitorGain); n.monitorGain.connect(actx.destination);
+  // Odsłuch omija analizator; cicha gałąź utrzymuje pomiar live bez szeregu na torze słuchawek.
+  n.masterGain.connect(n.monitorGain); n.monitorGain.connect(actx.destination);
+  n.analyserOut.connect(n.analysisMute); n.analysisMute.connect(actx.destination);
   n.masterGain.connect(n.streamDest);
   n.inputGain.connect(n.rawRecGain); n.rawRecGain.connect(n.rawStreamDest);
   nodes=n; nodes.source=sourceNode;
@@ -384,8 +389,8 @@ async function refreshDevices(){
     sel.value=cur;
   }catch(e){/* brak dostępu */}
 }
-function getInputConstraints(clean=currentPreset==="discordStudio"){
-  return {echoCancellation:!clean,noiseSuppression:clean?false:$("nsCheck").checked,autoGainControl:false};
+function getInputConstraints(naturalInput=currentPreset==="discordStudio"||currentPreset==="voiceLevel"){
+  return {echoCancellation:!naturalInput,noiseSuppression:naturalInput?false:$("nsCheck").checked,autoGainControl:false};
 }
 async function getMicStream(){
   const devId=$("deviceSelect").value;
@@ -397,10 +402,10 @@ async function getMicStream(){
     throw e;
   }
 }
-async function applyMicConstraints(clean=currentPreset==="discordStudio"){
+async function applyMicConstraints(naturalInput=currentPreset==="discordStudio"||currentPreset==="voiceLevel"){
   const track=stream?.getAudioTracks?.()[0];
   if(!track?.applyConstraints) return;
-  try{await track.applyConstraints(getInputConstraints(clean));runDiagnostics();}
+  try{await track.applyConstraints(getInputConstraints(naturalInput));runDiagnostics();}
   catch(e){
     console.warn("Przeglądarka nie przyjęła ustawień wejścia dla profilu",e);
     toast("Tor audio MicStudio przełączono, ale ustawienia wejścia przeglądarki wymagają ponownego uruchomienia mikrofonu.");
@@ -628,6 +633,10 @@ async function runDiagnostics(){
     rows.push("Filtr echa: "+state(settings.echoCancellation));
     rows.push("Odszumianie wejścia: "+state(settings.noiseSuppression));
     rows.push("Automatyczna regulacja gain: "+state(settings.autoGainControl));
+  }
+  if(actx){
+    const ms=v=>Number.isFinite(v)?(v*1000).toFixed(1)+" ms":"brak danych";
+    rows.push("AudioContext: "+actx.state+" · base latency "+ms(actx.baseLatency)+" · output latency "+ms(actx.outputLatency));
   }
   box.textContent=rows.join("\n");
 }
