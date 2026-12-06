@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MicStudio — panel mikrofonu | FIFINE Q6</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
-<link rel="stylesheet" href="app.css?v=rgb6">
+<link rel="stylesheet" href="app.css?v=audio-perf-1">
 </head>
 <body class="rgb-mode">
 <div id="iframeBanner">
@@ -166,6 +166,7 @@
 "use strict";
 /* ============ PRESETY ============ */
 const PRESETS = {
+  discordStudio: {name:"Studio · czysty sygnał", ico:"◉", desc:"Otwarty mikrofon bez EQ, kompresji, bramki i filtrów przeglądarki.", gain:0, gate:-60, compT:0, compR:1, lim:0, mon:80, eq:[0,0,0,0,0]},
   fifine:  {name:"FIFINE Q6 — Studio", ico:"🎙️", desc:"Dostrojony pod Twój mikrofon. Ciepło + klarowność.", gain:14, gate:-42, compT:-20, compR:3, lim:-3, mon:80, eq:[3,2,0,4,2]},
   podcast: {name:"Podcast", ico:"🎧", desc:"Ciepły, pełny głos jak w radiu. Do rozmów i nagrań.", gain:14, gate:-44, compT:-22, compR:3.5, lim:-3, mon:80, eq:[4,3,0,3,2]},
   gaming:  {name:"Gaming / Komunikacja", ico:"🎮", desc:"Wyraźny głos na Discordzie, szum klawiatury wyciszony.", gain:16, gate:-38, compT:-18, compR:2.5, lim:-2, mon:85, eq:[2,1,1,6,3]},
@@ -185,6 +186,7 @@ const EQ_BANDS = [
 /* ============ STAN ============ */
 let actx=null, nodes={}, stream=null, demoNodes=null;
 let isLive=false, bypass=false, currentPreset="fifine";
+let savedNoiseSuppression=true, lastVizFrame=0;
 let recorders=[], recChunks=[], recStart=0, recTimer=null, lastBlobs={};
 let noiseFloorDb=-70, peakHold=-99, coachTimer=0, gateTimer=null;
 let wizStep=0, wizChoice="podcast", calibSamples=[];
@@ -234,11 +236,20 @@ function bindControls(){
 }
 function applyPreset(key){
   currentPreset=key; const p=PRESETS[key];
+  const clean=key==="discordStudio";
+  if(clean){
+    if(!$('nsCheck').disabled) savedNoiseSuppression=$('nsCheck').checked;
+    $('nsCheck').checked=false; $('nsCheck').disabled=true;
+  }else{
+    $('nsCheck').disabled=false; $('nsCheck').checked=savedNoiseSuppression;
+  }
   $("sGain").value=p.gain; $("sGate").value=p.gate; $("sCompT").value=p.compT;
   $("sCompR").value=p.compR; $("sLim").value=p.lim; $("sMon").value=p.mon;
   ["sGain","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));
   p.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});
   buildPresets();
+  if(nodes.processedGain) setBypass(clean);
+  if(isLive) applyMicConstraints(clean);
 }
 function readState(){return {gain:+$("sGain").value,gate:+$("sGate").value,compT:+$("sCompT").value,compR:+$("sCompR").value,lim:+$("sLim").value,mon:+$("sMon").value,eq:EQ_BANDS.map((_,i)=>+$("eq"+i).value)};}
 function writeState(s){$("sGain").value=s.gain;$("sGate").value=s.gate;$("sCompT").value=s.compT;$("sCompR").value=s.compR;$("sLim").value=s.lim;$("sMon").value=s.mon;["sGain","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));s.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});}
@@ -261,6 +272,8 @@ function buildGraph(mediaStream){
   n.monitorGain=actx.createGain();
   n.analyserIn=actx.createAnalyser(); n.analyserIn.fftSize=2048;
   n.analyserOut=actx.createAnalyser(); n.analyserOut.fftSize=2048;
+  n.waveformBuffer=new Float32Array(n.analyserOut.fftSize);
+  n.spectrumBuffer=new Uint8Array(n.analyserOut.frequencyBinCount);
   n.streamDest=actx.createMediaStreamDestination(); n.rawStreamDest=actx.createMediaStreamDestination(); n.rawRecGain=actx.createGain();
 
   sourceNode.connect(n.inputGain);
@@ -288,7 +301,7 @@ function buildGraph(mediaStream){
   },50);
 
   applyPreset(currentPreset);
-  setBypass(false);
+  setBypass(currentPreset==="discordStudio");
   requestAnimationFrame(drawLoop);
 }
 function setBypass(raw){
@@ -304,49 +317,47 @@ $("abProc").onclick=()=>setBypass(false);
 
 /* ============ WIZUALIZACJA + METRYKI + COACH ============ */
 const viz=$("viz"), vctx=viz.getContext("2d");
-function drawLoop(){
+function drawLoop(timestamp=performance.now()){
   if(!isLive) return;
+  // 30 fps wystarcza do płynnego miernika i ogranicza obciążenie w przeglądarce.
+  if(timestamp-lastVizFrame<1000/30){requestAnimationFrame(drawLoop);return;}
+  lastVizFrame=timestamp;
   const w=viz.width,h=viz.height;
   vctx.clearRect(0,0,w,h);
-  const buf=new Float32Array(nodes.analyserOut.fftSize);
+  const buf=nodes.waveformBuffer;
   nodes.analyserOut.getFloatTimeDomainData(buf);
   const db=rmsDb(buf);
   let peak=0; for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a;}
   const peakDb=peak>0?20*Math.log10(peak):-99;
-  peakHold=Math.max(peakHold-0.15,peakDb);
+  peakHold=Math.max(peakHold-0.075,peakDb);
 
-  // fala
   vctx.strokeStyle="#55d7e8"; vctx.lineWidth=2; vctx.beginPath();
   const step=Math.ceil(buf.length/w);
   for(let x=0;x<w;x++){const v=buf[x*step]||0;const y=h/2+v*h*0.45;x===0?vctx.moveTo(x,y):vctx.lineTo(x,y);}
   vctx.stroke();
-  // widmo
-  const spec=new Uint8Array(nodes.analyserOut.frequencyBinCount);
+
+  const spec=nodes.spectrumBuffer;
   nodes.analyserOut.getByteFrequencyData(spec);
   const bars=48,bw=w/bars;
+  const grad=vctx.createLinearGradient(0,h,0,h*0.5);
+  grad.addColorStop(0,"#6554cf"); grad.addColorStop(1,"#55d7e8");
+  vctx.fillStyle=grad;
   for(let i=0;i<bars;i++){
     const v=spec[Math.floor(Math.pow(i/bars,1.4)*spec.length*0.7)]/255;
     const bh=v*h*0.5;
-    const grad=vctx.createLinearGradient(0,h,0,h-bh);
-    grad.addColorStop(0,"#6554cf"); grad.addColorStop(1,"#55d7e8");
-    vctx.fillStyle=grad; vctx.fillRect(i*bw+1,h-bh,bw-2,bh);
+    vctx.fillRect(i*bw+1,h-bh,bw-2,bh);
   }
-  // metryki
   $("levelFill").style.width=Math.max(0,Math.min(100,(db+60)/60*100))+"%";
   $("mRms").querySelector("b").textContent=db<=-60?"—":db.toFixed(1)+" dB";
   $("mPeak").querySelector("b").textContent=peakHold<=-60?"—":peakHold.toFixed(1)+" dB";
   $("mRms").className="meter "+(db>-45&&db<-15?"good":db<=-50?"warn":"");
   $("mPeak").className="meter "+(peakHold>-1?"bad":peakHold>-6?"warn":"good");
-  if(db>-55&&db<-35) noiseFloorDb=noiseFloorDb*0.95+db*0.05;
+  if(db>-55&&db<-35) noiseFloorDb=noiseFloorDb*0.975+db*0.025;
   $("mNoise").querySelector("b").textContent=noiseFloorDb<=-60?"—":noiseFloorDb.toFixed(0)+" dB";
   $("mNoise").className="meter "+(noiseFloorDb>-35?"bad":noiseFloorDb>-45?"warn":"good");
-
-  // kalibracja kreatora
-  if(wizStep===1 && calibSamples.length<90){calibSamples.push(db); if(calibSamples.length>=90) finishCalibration();}
-
-  // coach co 600ms
+  if(wizStep===1&&calibSamples.length<90){calibSamples.push(db);if(calibSamples.length>=90)finishCalibration();}
   const now=performance.now();
-  if(now-coachTimer>600){coachTimer=now; updateCoach(db,peakDb);}
+  if(now-coachTimer>600){coachTimer=now;updateCoach(db,peakDb);}
   requestAnimationFrame(drawLoop);
 }
 function updateCoach(db,peakDb){
@@ -373,15 +384,26 @@ async function refreshDevices(){
     sel.value=cur;
   }catch(e){/* brak dostępu */}
 }
+function getInputConstraints(clean=currentPreset==="discordStudio"){
+  return {echoCancellation:!clean,noiseSuppression:clean?false:$("nsCheck").checked,autoGainControl:false};
+}
 async function getMicStream(){
   const devId=$("deviceSelect").value;
-  const base={echoCancellation:true,noiseSuppression:$("nsCheck").checked,autoGainControl:false};
+  const base=getInputConstraints();
   try{
     return await navigator.mediaDevices.getUserMedia({audio:{...base,deviceId:devId?{exact:devId}:undefined}});
   }catch(e){
-    // Gdy poprzednio wybrane urządzenie zniknęło, spróbuj ponownie na domyślnym wejściu.
     if(e&&e.name==="OverconstrainedError"&&devId) return await navigator.mediaDevices.getUserMedia({audio:base});
     throw e;
+  }
+}
+async function applyMicConstraints(clean=currentPreset==="discordStudio"){
+  const track=stream?.getAudioTracks?.()[0];
+  if(!track?.applyConstraints) return;
+  try{await track.applyConstraints(getInputConstraints(clean));runDiagnostics();}
+  catch(e){
+    console.warn("Przeglądarka nie przyjęła ustawień wejścia dla profilu",e);
+    toast("Tor audio MicStudio przełączono, ale ustawienia wejścia przeglądarki wymagają ponownego uruchomienia mikrofonu.");
   }
 }
 function showMicError(name,message){
@@ -461,6 +483,10 @@ function updateLiveUI(live){
 $("startBtn").onclick=()=>{isLive?stopAll():startMic();};
 $("demoBtn").onclick=startDemo;
 $("monitorCheck").onchange=e=>{if(nodes.monitorGain)nodes.monitorGain.gain.value=e.target.checked?+$("sMon").value/100:0;};
+$("nsCheck").addEventListener("change",()=>{
+  savedNoiseSuppression=$("nsCheck").checked;
+  if(isLive)applyMicConstraints();
+});
 
 /* ============ NAGRYWANIE ============ */
 function pcmWav(audioBuffer){
@@ -595,6 +621,14 @@ async function runDiagnostics(){
     const mics=devs.filter(d=>d.kind==="audioinput");
     rows.push("🎧 Urządzenia wejściowe: "+mics.length+(mics.length?" — "+mics.map(m=>m.label||"mikrofon").join(", "):""));
   }catch(e){rows.push("🎧 Nie można odczytać listy urządzeń");}
+  const track=stream?.getAudioTracks?.()[0];
+  if(track){
+    const settings=track.getSettings();
+    const state=v=>v===false?"wył.":v===true?"wł.":"brak danych";
+    rows.push("Filtr echa: "+state(settings.echoCancellation));
+    rows.push("Odszumianie wejścia: "+state(settings.noiseSuppression));
+    rows.push("Automatyczna regulacja gain: "+state(settings.autoGainControl));
+  }
   box.textContent=rows.join("\n");
 }
 $("diagBtn").onclick=runDiagnostics;
