@@ -28,6 +28,11 @@ python3 -m http.server 8000
 Uwaga: `getUserMedia` wymaga bezpiecznego kontekstu — działa na `localhost` i HTTPS.
 Używaj **słuchawek**, inaczej usłyszysz sprzężenie.
 
+### Wyrównanie głosu i opóźnienie
+- **Studio · czysty sygnał** pozostaje domyślne i nie używa kompresji.
+- **Studio · równy poziom** jest opcjonalne: łagodna kompresja i limiter zmniejszają różnice między cichszymi i głośniejszymi sylabami. To wyrównuje głośność, nie wysokość tonu.
+- Odsłuch na żywo omija analizator; diagnostyka pokazuje szacowane `baseLatency` i `outputLatency`. Nie są to pomiary pełnego opóźnienia od mikrofonu do słuchawek, które zależy też od przeglądarki i urządzeń.
+
 ### FIFINE Q6 — szybkie ustawienie fizyczne
 - Odległość od ust: **10–15 cm**, lekko z boku
 - Gałka gain na mikrofonie: **70–80%** (preset dodaje +14 dB)
