@@ -43,7 +43,7 @@ Używaj **słuchawek**, inaczej usłyszysz sprzężenie.
 - Nie stawiaj na biurku bez amortyzatora (drgania klawiatury)
 
 ### Licencje
-Eksperymentalna korekcja śpiewu korzysta z vendored `tunelet@0.4.0` (MIT); kod źródłowy i licencja są w `vendor/tunelet/`.
+Eksperymentalna korekcja śpiewu korzysta z vendored `tunelet@0.4.0` (MIT); kod źródłowy i licencja są w `vendor/tunelet/`. Worklet jest publikowany jako samodzielny bundle bez statycznych importów, aby rejestracja procesora działała także w implementacjach AudioWorklet z ograniczoną obsługą modułów. Źródło: `pitch-correction-worklet-src.js`; bundle: `pitch-correction-worklet-v4.js` (budowa: `npm exec --yes --package=esbuild -- esbuild pitch-correction-worklet-src.js --bundle --format=esm --platform=browser --target=es2020 --external:node:* --outfile=pitch-correction-worklet-v4.js`).
 
 ### Plan rozwoju
 - **Faza 2:** aplikacja desktopowa (Tauri) — wiele urządzeń, profile, zapisywanie

@@ -19,7 +19,8 @@ class MicStudioPitchCorrection extends AudioWorkletProcessor {
       if (sampleRate !== 44100 && sampleRate !== 48000) {
         throw new Error("Auto-Tune wymaga próbkowania 44,1 lub 48 kHz.");
       }
-      const wasm = await loadTunelet();
+      const wasmUrl = new URL("./vendor/tunelet/pkg/tunelet_bg.wasm", import.meta.url);
+      const wasm = await loadTunelet(wasmUrl);
       const config = defaultConfig();
       config.resynthesis.mode = "choir";
       config.resynthesis.choirVoices = 1;
@@ -98,4 +99,4 @@ class MicStudioPitchCorrection extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor("micstudio-pitch-correction-v3", MicStudioPitchCorrection);
+registerProcessor("micstudio-pitch-correction-v4", MicStudioPitchCorrection);
