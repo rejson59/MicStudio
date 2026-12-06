@@ -427,15 +427,25 @@ async function enablePitchCorrection(){
     if(!context.audioWorklet||typeof AudioWorkletNode==="undefined") throw new Error("Ta przeglądarka nie obsługuje AudioWorklet.");
     if(!nodes.pitchModuleLoaded){
       $("pitchCorrectionStatus").textContent="Ładuję korektor głosu…";
-      await context.audioWorklet.addModule(new URL("pitch-correction-worklet-v4.js",document.baseURI));
+      await context.audioWorklet.addModule(new URL("pitch-correction-worklet-v5.js",document.baseURI));
       if(context!==actx||!isLive||!$("pitchCorrectionCheck").checked) return;
-      nodes.pitchModuleLoaded=true;
     }
     if(context!==actx||!isLive||!$("pitchCorrectionCheck").checked) return;
     resetPitchDetection();
-    const node=new AudioWorkletNode(context,"micstudio-pitch-correction-v4",{
-      numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit"
-    });
+    let node=null,lastNodeError;
+    for(let attempt=0;attempt<4&&!node;attempt++){
+      try{
+        node=new AudioWorkletNode(context,"micstudio-pitch-correction-v5",{
+          numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit"
+        });
+      }catch(error){
+        lastNodeError=error;
+        if(!String(error?.message||error).includes("node name")||attempt===3) throw error;
+        await new Promise(resolve=>setTimeout(resolve,50*(attempt+1)));
+      }
+    }
+    if(!node) throw lastNodeError;
+    nodes.pitchModuleLoaded=true;
     node.port.onmessage=event=>handlePitchWorkletMessage(node,event.data||{});
     node.addEventListener("processorerror",()=>{
       if(nodes.pitchNode!==node) return;
