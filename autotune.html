@@ -35,14 +35,14 @@
       <button class="btn btn-secondary" id="demoBtn">Demo · bez wejścia</button>
       <button class="btn btn-secondary" id="wizardBtn">Kreator ustawień</button>
     </div>
-    <section class="side-group" id="profile" aria-labelledby="profileTitle">
-      <div class="side-group-head"><h2 class="side-label" id="profileTitle">Profil brzmienia</h2></div>
+    <details class="side-group profile-group" id="profile" aria-labelledby="profileTitle">
+      <summary class="side-group-head"><span class="side-label" id="profileTitle">Profil brzmienia</span><span id="activePresetName">Studio · czysty sygnał</span></summary>
       <div class="preset-grid" id="presetGrid"></div>
       <div class="side-save">
         <button class="btn btn-secondary btn-small" id="saveBtn">Zapisz profil</button>
         <button class="btn btn-secondary btn-small" id="resetBtn">Przywróć domyślne</button>
       </div>
-    </section>
+    </details>
     <details class="side-settings" id="device-settings">
       <summary>Wygląd i wejście</summary>
       <div class="settings-content">
@@ -121,20 +121,22 @@
       </div>
 
       <aside class="control-rail" aria-label="Regulacja dźwięku">
-        <section class="panel" aria-labelledby="dynamicsTitle">
-          <div class="panel-head"><div><h2 class="panel-title" id="dynamicsTitle">Dynamika i poziom</h2><p class="panel-subtitle">Efekt zmienia się w czasie rzeczywistym.</p></div></div>
+        <details class="panel settings-disclosure" aria-labelledby="dynamicsTitle">
+          <summary class="panel-head disclosure-summary"><div><h2 class="panel-title" id="dynamicsTitle">Dynamika i poziom</h2><p class="panel-subtitle">Gain, bramka, kompresor, limiter, odsłuch</p></div></summary>
           <div class="slider-row"><div class="top"><span>Wzmocnienie wejścia</span><span id="vGain">+14 dB</span></div><input type="range" id="sGain" min="-12" max="30" step="1" value="14" aria-label="Wzmocnienie wejścia"></div>
+          <div class="slider-row"><div class="top"><span>Filtr basu · HPF</span><span id="vHpf">75 Hz</span></div><input type="range" id="sHpf" min="50" max="180" step="5" value="75" aria-label="Częstotliwość filtra górnoprzepustowego"></div>
           <div class="slider-row"><div class="top"><span>Bramka szumów</span><span id="vGate">-42 dB</span></div><input type="range" id="sGate" min="-60" max="-20" step="1" value="-42" aria-label="Próg bramki szumów"></div>
           <div class="slider-row"><div class="top"><span>Próg kompresora</span><span id="vCompT">-20 dB</span></div><input type="range" id="sCompT" min="-40" max="0" step="1" value="-20" aria-label="Próg kompresora"></div>
           <div class="slider-row"><div class="top"><span>Siła kompresji</span><span id="vCompR">3.0 : 1</span></div><input type="range" id="sCompR" min="1" max="10" step="0.5" value="3" aria-label="Siła kompresji"></div>
           <div class="slider-row"><div class="top"><span>Ochrona szczytów</span><span id="vLim">-3 dB</span></div><input type="range" id="sLim" min="-12" max="0" step="1" value="-3" aria-label="Limiter"></div>
           <div class="slider-row"><div class="top"><span>Głośność odsłuchu</span><span id="vMon">80%</span></div><input type="range" id="sMon" min="0" max="100" step="1" value="80" aria-label="Głośność odsłuchu"></div>
-        </section>
-        <section class="panel" id="eqSection" aria-labelledby="eqTitle">
-          <div class="panel-head"><div><h2 class="panel-title" id="eqTitle">Korektor</h2><p class="panel-subtitle">Pięć pasm do subtelnego kształtowania głosu.</p></div></div>
+        </details>
+        <details class="panel settings-disclosure" id="eqSection" aria-labelledby="eqTitle">
+          <summary class="panel-head disclosure-summary"><div><h2 class="panel-title" id="eqTitle">Barwa i korektor</h2><p class="panel-subtitle">EQ: Natural, Warm, Broadcast, Bright, Smile lub własne pasma</p></div></summary>
+          <div class="eq-style-row"><label for="eqStyleSelect">Szybki charakter EQ</label><select id="eqStyleSelect"><option value="natural">Natural · bez EQ</option><option value="warm">Warm · bas cieplejszy</option><option value="broadcast">Broadcast · bas z przodu</option><option value="bright">Bright · więcej góry</option><option value="smile">Smile · bas i góra</option><option value="custom">Custom · ręcznie</option></select></div>
           <div class="eq-grid" id="eqGrid"></div>
-          <p class="control-note">Zmiany są zapisywane tylko wtedy, gdy wybierzesz „Zapisz profil”.</p>
-        </section>
+          <p class="control-note">Szybki charakter zmienia tylko EQ; dynamika zostaje bez zmian. Ręczne przesunięcie pasma ustawia Custom.</p>
+        </details>
         <section class="panel" id="pitchCorrectionPanel" aria-labelledby="pitchCorrectionTitle">
           <div class="panel-head"><div><h2 class="panel-title" id="pitchCorrectionTitle">Auto-Tune · eksperyment</h2><p class="panel-subtitle">Mocne strojenie do szacowanej tonacji utworu.</p></div></div>
           <label class="chk"><input type="checkbox" id="pitchCorrectionCheck" disabled> Korekcja wysokości na żywo</label>
@@ -193,6 +195,13 @@ const EQ_BANDS = [
   {f:3500, type:"peaking", label:"3,5 kHz\nklarowność"},
   {f:8000, type:"highshelf", label:"8 kHz\npowietrze"},
 ];
+const EQ_STYLES={
+  natural:[0,0,0,0,0],
+  warm:[3,1,0,-1,-2],
+  broadcast:[3,1,-2,-1,-2],
+  bright:[-2,0,0,2,3],
+  smile:[3,0,-2,0,2],
+};
 
 /* ============ STAN ============ */
 let actx=null, nodes={}, stream=null, demoNodes=null;
@@ -231,10 +240,22 @@ function buildEQ(){
     g.appendChild(d);
     d.querySelector("input").addEventListener("input",e=>{setEQ(i,+e.target.value);});
   });
+  $("eqStyleSelect").addEventListener("change",event=>applyEQStyle(event.target.value));
 }
 function setEQ(i,val){
   $("eqV"+i).textContent=(val>0?"+":"")+val+" dB";
   if(nodes.eq && nodes.eq[i]) nodes.eq[i].gain.value=val;
+  syncEQStyleSelect();
+}
+function syncEQStyleSelect(){
+  const select=$("eqStyleSelect"); if(!select) return;
+  const current=EQ_BANDS.map((_,i)=>+$("eq"+i).value);
+  const match=Object.entries(EQ_STYLES).find(([,values])=>values.every((value,i)=>value===current[i]));
+  select.value=match?match[0]:"custom";
+}
+function applyEQStyle(key){
+  const values=EQ_STYLES[key]; if(!values) return;
+  values.forEach((value,i)=>{$("eq"+i).value=value;$("eq"+i).dispatchEvent(new Event("input"));});
 }
 function usesNaturalInput(key=currentPreset){return key==="discordStudio"||key==="voiceLevel"||key==="fifine"||key==="singing"||key==="broadcast";}
 function bindSlider(id,vid,fmt,fn){
@@ -244,6 +265,7 @@ function bindSlider(id,vid,fmt,fn){
 }
 function bindControls(){
   bindSlider("sGain","vGain",v=>(v>0?"+":"")+v+" dB",v=>{if(nodes.inputGain)nodes.inputGain.gain.value=dbToLin(v);$("mGain").textContent=(v>0?"+":"")+v+" dB";});
+  bindSlider("sHpf","vHpf",v=>v+" Hz",v=>{if(nodes.highpass)nodes.highpass.frequency.value=v;});
   bindSlider("sGate","vGate",v=>v+" dB",()=>{});
   bindSlider("sCompT","vCompT",v=>v+" dB",v=>{if(nodes.comp)nodes.comp.threshold.value=v;});
   bindSlider("sCompR","vCompR",v=>v.toFixed(1)+" : 1",v=>{if(nodes.comp)nodes.comp.ratio.value=v;});
@@ -252,6 +274,7 @@ function bindControls(){
 }
 function applyPreset(key){
   currentPreset=key; const p=PRESETS[key];
+  $("activePresetName").textContent=p.name;
   const clean=key==="discordStudio";
   const naturalInput=usesNaturalInput(key);
   if(naturalInput){
@@ -260,9 +283,9 @@ function applyPreset(key){
   }else{
     $('nsCheck').disabled=false; $('nsCheck').checked=savedNoiseSuppression;
   }
-  $("sGain").value=p.gain; $("sGate").value=p.gate; $("sCompT").value=p.compT;
+  $("sGain").value=p.gain; $("sHpf").value=p.hpf??75; $("sGate").value=p.gate; $("sCompT").value=p.compT;
   $("sCompR").value=p.compR; $("sLim").value=p.lim; $("sMon").value=p.mon;
-  ["sGain","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));
+  ["sGain","sHpf","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));
   p.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});
   buildPresets();
   if(nodes.processedGain) setBypass(clean);
@@ -273,8 +296,8 @@ function applyPreset(key){
   syncPitchCorrectionUI();
   if(isLive) applyMicConstraints(naturalInput);
 }
-function readState(){return {gain:+$("sGain").value,gate:+$("sGate").value,compT:+$("sCompT").value,compR:+$("sCompR").value,lim:+$("sLim").value,mon:+$("sMon").value,eq:EQ_BANDS.map((_,i)=>+$("eq"+i).value)};}
-function writeState(s){$("sGain").value=s.gain;$("sGate").value=s.gate;$("sCompT").value=s.compT;$("sCompR").value=s.compR;$("sLim").value=s.lim;$("sMon").value=s.mon;["sGain","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));s.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});}
+function readState(){return {gain:+$("sGain").value,hpf:+$("sHpf").value,gate:+$("sGate").value,compT:+$("sCompT").value,compR:+$("sCompR").value,lim:+$("sLim").value,mon:+$("sMon").value,eq:EQ_BANDS.map((_,i)=>+$("eq"+i).value)};}
+function writeState(s){$("sGain").value=s.gain;$("sHpf").value=s.hpf??75;$("sGate").value=s.gate;$("sCompT").value=s.compT;$("sCompR").value=s.compR;$("sLim").value=s.lim;$("sMon").value=s.mon;["sGain","sHpf","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));s.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});}
 
 /* ============ GRAF AUDIO ============ */
 function buildGraph(mediaStream){
@@ -839,6 +862,8 @@ rgbToggle.addEventListener("change",()=>{
 rgbMotionPref.addEventListener?.("change",()=>syncRgbMode());
 document.querySelectorAll(".side-nav a").forEach(link=>link.addEventListener("click",()=>{
   document.querySelectorAll(".side-nav a").forEach(item=>item.classList.toggle("active",item===link));
+  const target=document.querySelector(link.getAttribute("href"));
+  if(target instanceof HTMLDetailsElement) target.open=true;
 }));
 buildPresets(); buildEQ(); bindControls();
 runDiagnostics();
