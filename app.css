@@ -406,12 +406,13 @@ body:not(.rgb-mode) .theme-toggle { border-color: #303b51; background: #141a27; 
   body.rgb-mode.rgb-motion-optin .levelbar > div { animation: micstudioSpectrumFlow 8s ease-in-out infinite !important; animation-duration: 8s !important; }
 }
 
-/* One compositor-friendly, opaque spectrum layer: no black gaps or per-frame blur/filter repaint. */
+/* Full-viewport RGB wash. Animate its hue, not the box, so rotation can never expose corners. */
 body::before {
-  inset: -25vmax;
+  inset: 0;
   opacity: 1;
   filter: none;
-  will-change: transform;
+  transform: none;
+  will-change: filter;
   backface-visibility: hidden;
   background:
     radial-gradient(ellipse 42% 46% at 24% 32%, #9a63ff70 0%, transparent 78%),
@@ -420,12 +421,12 @@ body::before {
   background-size: 150% 150%, 150% 150%, 100% 100%;
   background-position: 25% 35%, 75% 65%, 50% 50%;
 }
-@keyframes q6AmbientBackground {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+@keyframes q6FullBackgroundHue {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
 }
-.rgb-mode::before { animation: q6AmbientBackground 34s linear infinite; }
-body:not(.rgb-mode)::before { animation: none; transform: none; }
+.rgb-mode::before { animation: q6FullBackgroundHue 34s linear infinite; }
+body:not(.rgb-mode)::before { animation: none; transform: none; filter: none; }
 .rgb-mode .visualizer::before { animation: none; opacity: .3; }
 .rgb-mode .visualizer canvas { animation: none; filter: none; }
 .rgb-mode .theme-swatch, .rgb-mode .brand-mark, .rgb-mode .btn-primary,
@@ -435,6 +436,6 @@ body:not(.rgb-mode)::before { animation: none; transform: none; }
 .rgb-mode .preset.active { background-position: center, 50% 50%; }
 .rgb-mode .levelbar > div { background-position: 50% 50%; }
 @media (prefers-reduced-motion: reduce) {
-  body.rgb-mode.rgb-motion-optin::before { animation: q6AmbientBackground 34s linear infinite !important; animation-duration: 34s !important; }
+  body.rgb-mode.rgb-motion-optin::before { animation: q6FullBackgroundHue 34s linear infinite !important; animation-duration: 34s !important; }
 }
 .sidebar, .panel { backdrop-filter: none; -webkit-backdrop-filter: none; }
