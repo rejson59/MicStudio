@@ -23,7 +23,7 @@
     </a>
     <nav class="side-nav" aria-label="Nawigacja">
       <a class="active" href="#studio"><span class="nav-mark">◉</span>Studio</a>
-      <a href="#eqSection"><span class="nav-mark">≋</span>Korektor</a>
+      <a href="#eqSection"><span class="nav-mark">≋</span>Barwa głosu</a>
       <a href="#recording"><span class="nav-mark">↗</span>Nagranie testowe</a>
     </nav>
     <div class="select-wrap">
@@ -36,18 +36,18 @@
       <button class="btn btn-secondary" id="wizardBtn">Kreator ustawień</button>
     </div>
     <details class="side-group profile-group" id="profile" aria-labelledby="profileTitle">
-      <summary class="side-group-head"><span class="side-label" id="profileTitle">Profil brzmienia</span><span id="activePresetName">Studio · czysty sygnał</span></summary>
+      <summary class="side-group-head"><span class="side-label" id="profileTitle">Gotowe brzmienia</span><span id="activePresetName">Studio · czysty sygnał</span></summary>
       <div class="preset-grid" id="presetGrid"></div>
       <div class="side-save">
-        <button class="btn btn-secondary btn-small" id="saveBtn">Zapisz profil</button>
+        <button class="btn btn-secondary btn-small" id="saveBtn">Zapisz własne brzmienie</button>
         <button class="btn btn-secondary btn-small" id="resetBtn">Przywróć domyślne</button>
       </div>
     </details>
     <details class="side-settings" id="device-settings">
       <summary>Wygląd i wejście</summary>
       <div class="settings-content">
-        <label class="chk"><input type="checkbox" id="nsCheck" checked> Odszumianie przeglądarki</label>
-        <label class="chk"><input type="checkbox" id="monitorCheck" checked> Odsłuch na słuchawkach</label>
+        <div class="setting-help-row"><label class="chk"><input type="checkbox" id="nsCheck" checked> Odszumianie przeglądarki</label><details class="help-inline"><summary aria-label="Co robi odszumianie?">i</summary><span class="help-copy">Przeglądarka próbuje wyciszyć stały szum, np. wentylator. Może też lekko zmienić głos. Tu jest tylko włącz/wyłącz — poziom zależy od przeglądarki.</span></details></div>
+        <div class="setting-help-row"><label class="chk"><input type="checkbox" id="monitorCheck" checked> Słyszę swój głos w słuchawkach</label><details class="help-inline"><summary aria-label="Co robi odsłuch?">i</summary><span class="help-copy">Włącza lub wyłącza odsłuch z MicStudio. Słuchawki zapobiegają sprzężeniu i echosłyszeniu.</span></details></div>
         <button class="btn btn-secondary btn-small" id="diagBtn">Diagnostyka mikrofonu</button>
         <div id="diagBox">Diagnostyka: sprawdź dostępność mikrofonu i uprawnienia.</div>
       </div>
@@ -122,26 +122,27 @@
 
       <aside class="control-rail" aria-label="Regulacja dźwięku">
         <details class="panel settings-disclosure" aria-labelledby="dynamicsTitle">
-          <summary class="panel-head disclosure-summary"><div><h2 class="panel-title" id="dynamicsTitle">Dynamika i poziom</h2><p class="panel-subtitle">Gain, bramka, kompresor, limiter, odsłuch</p></div></summary>
-          <div class="slider-row"><div class="top"><span>Wzmocnienie wejścia</span><span id="vGain">+14 dB</span></div><input type="range" id="sGain" min="-12" max="30" step="1" value="14" aria-label="Wzmocnienie wejścia"></div>
-          <div class="slider-row"><div class="top"><span>Filtr basu · HPF</span><span id="vHpf">75 Hz</span></div><input type="range" id="sHpf" min="50" max="180" step="5" value="75" aria-label="Częstotliwość filtra górnoprzepustowego"></div>
-          <div class="slider-row"><div class="top"><span>Bramka szumów</span><span id="vGate">-42 dB</span></div><input type="range" id="sGate" min="-60" max="-20" step="1" value="-42" aria-label="Próg bramki szumów"></div>
-          <div class="slider-row"><div class="top"><span>Próg kompresora</span><span id="vCompT">-20 dB</span></div><input type="range" id="sCompT" min="-40" max="0" step="1" value="-20" aria-label="Próg kompresora"></div>
-          <div class="slider-row"><div class="top"><span>Siła kompresji</span><span id="vCompR">3.0 : 1</span></div><input type="range" id="sCompR" min="1" max="10" step="0.5" value="3" aria-label="Siła kompresji"></div>
-          <div class="slider-row"><div class="top"><span>Ochrona szczytów</span><span id="vLim">-3 dB</span></div><input type="range" id="sLim" min="-12" max="0" step="1" value="-3" aria-label="Limiter"></div>
-          <div class="slider-row"><div class="top"><span>Głośność odsłuchu</span><span id="vMon">80%</span></div><input type="range" id="sMon" min="0" max="100" step="1" value="80" aria-label="Głośność odsłuchu"></div>
+          <summary class="panel-head disclosure-summary"><div><h2 class="panel-title" id="dynamicsTitle">Głośność i czystość</h2><p class="panel-subtitle">Poziom mikrofonu, dudnienie, cisza i wyrównanie głośności</p></div></summary>
+          <div class="slider-row"><div class="top"><span>Poziom mikrofonu <details class="help-inline"><summary aria-label="Co zmienia poziom mikrofonu?">i</summary><span class="help-copy">Podbija cichy sygnał. Za wysoko ustawiony poziom wzmacnia też szum i może zniekształcić głośne słowa.</span></details></span><span id="vGain">+14 dB</span></div><input type="range" id="sGain" min="-12" max="30" step="1" value="14" aria-label="Poziom mikrofonu"></div>
+          <div class="slider-row"><div class="top"><span>Usuwanie dudnienia (HPF) <details class="help-inline"><summary aria-label="Co usuwa filtr basu?">i</summary><span class="help-copy">Odcina najniższe dźwięki: drgania biurka, kroki i podmuchy. Wyższe ustawienie czyści dół, ale może odchudzić głos. Zacznij od 75 Hz.</span></details></span><span id="vHpf">75 Hz</span></div><input type="range" id="sHpf" min="50" max="180" step="5" value="75" aria-label="Siła usuwania dudnienia"></div>
+          <div class="slider-row"><div class="top"><span>Wyciszanie w przerwach <details class="help-inline"><summary aria-label="Jak działa wyciszanie ciszy?">i</summary><span class="help-copy">Zmniejsza ciche dźwięki, gdy nie mówisz. Przesunięcie w stronę −20 dB ucina ciszę mocniej, ale może obcinać ciche końcówki słów. Przy −60 dB działa bardzo łagodnie.</span></details></span><span id="vGate">-42 dB</span></div><input type="range" id="sGate" min="-60" max="-20" step="1" value="-42" aria-label="Siła wyciszania w przerwach"></div>
+          <div class="slider-row"><div class="top"><span>Kiedy wyrównywać głośne słowa <details class="help-inline"><summary aria-label="Co ustawia próg wyrównywania?">i</summary><span class="help-copy">Ustawia moment, od którego kompresor zaczyna ściszać głośniejsze fragmenty. Niższy próg oznacza, że działa częściej.</span></details></span><span id="vCompT">-20 dB</span></div><input type="range" id="sCompT" min="-40" max="0" step="1" value="-20" aria-label="Początek wyrównywania głośności"></div>
+          <div class="slider-row"><div class="top"><span>Siła wyrównywania <details class="help-inline"><summary aria-label="Co zmienia siła wyrównywania?">i</summary><span class="help-copy">Określa, jak mocno ściszane są głośne słowa po przekroczeniu progu. Przy 3:1 każde 3 dB ponad próg daje około 1 dB na wyjściu. Więcej wyrównania daje równiejszy głos, ale może brzmieć mniej naturalnie.</span></details></span><span id="vCompR">3.0 : 1</span></div><input type="range" id="sCompR" min="1" max="10" step="0.5" value="3" aria-label="Siła wyrównywania głośności"></div>
+          <div class="slider-row"><div class="top"><span>Limit głośności <details class="help-inline"><summary aria-label="Co robi limit głośności?">i</summary><span class="help-copy">Ustawia sufit dla najgłośniejszych szczytów, by ograniczyć przester. Niższa wartość mocniej ścisza nagłe skoki.</span></details></span><span id="vLim">-3 dB</span></div><input type="range" id="sLim" min="-12" max="0" step="1" value="-3" aria-label="Limit maksymalnej głośności"></div>
+          <div class="slider-row"><div class="top"><span>Głośność w słuchawkach <details class="help-inline"><summary aria-label="Co zmienia głośność odsłuchu?">i</summary><span class="help-copy">Zmienia tylko to, jak głośno słyszysz siebie w MicStudio — nie wzmacnia mikrofonu dla innych aplikacji.</span></details></span><span id="vMon">80%</span></div><input type="range" id="sMon" min="0" max="100" step="1" value="80" aria-label="Głośność własnego odsłuchu"></div>
         </details>
         <details class="panel settings-disclosure" id="eqSection" aria-labelledby="eqTitle">
-          <summary class="panel-head disclosure-summary"><div><h2 class="panel-title" id="eqTitle">Barwa i korektor</h2><p class="panel-subtitle">EQ: Natural, Warm, Broadcast, Bright, Smile lub własne pasma</p></div></summary>
-          <div class="eq-style-row"><label for="eqStyleSelect">Szybki charakter EQ</label><select id="eqStyleSelect"><option value="natural">Natural · bez EQ</option><option value="warm">Warm · bas cieplejszy</option><option value="broadcast">Broadcast · bas z przodu</option><option value="bright">Bright · więcej góry</option><option value="smile">Smile · bas i góra</option><option value="custom">Custom · ręcznie</option></select></div>
+          <summary class="panel-head disclosure-summary"><div><h2 class="panel-title" id="eqTitle">Barwa głosu</h2><p class="panel-subtitle">Wybierz gotowy efekt albo ustaw pięć pasm samodzielnie.</p></div></summary>
+          <div class="eq-style-row"><label for="eqStyleSelect">Gotowy charakter głosu</label><select id="eqStyleSelect"><option value="natural">Naturalny · bez zmiany barwy</option><option value="warm">Ciepły · pełniejszy dół, łagodniejsza góra</option><option value="broadcast">Radiowy · mocniejszy dół, cofnięty środek</option><option value="bright">Jasny · wyraźniejsze wysokie tony</option><option value="smile">Pełny · podbity dół i góra</option><option value="custom">Własny · ustawię suwaki</option></select></div>
+          <p class="control-note">Dół = bas i ciepło. Środek = pełnia i „nosowość”. Góra = jasność i syczące głoski. Zmiana barwy nie zmienia głośności mikrofonu.</p>
           <div class="eq-grid" id="eqGrid"></div>
-          <p class="control-note">Szybki charakter zmienia tylko EQ; dynamika zostaje bez zmian. Ręczne przesunięcie pasma ustawia Custom.</p>
         </details>
         <section class="panel" id="pitchCorrectionPanel" aria-labelledby="pitchCorrectionTitle">
-          <div class="panel-head"><div><h2 class="panel-title" id="pitchCorrectionTitle">Auto-Tune · eksperyment</h2><p class="panel-subtitle">Mocne strojenie do szacowanej tonacji utworu.</p></div></div>
-          <label class="chk"><input type="checkbox" id="pitchCorrectionCheck" disabled> Korekcja wysokości na żywo</label>
-          <div class="calib-box"><div class="big" id="pitchNote">—</div><div id="pitchKey">Tonacja: nieustalona</div></div>
-          <p class="control-note" id="pitchCorrectionStatus">Wybierz preset „Śpiew” i włącz mikrofon. Korekcja dodaje około 33–36 ms opóźnienia algorytmu.</p>
+          <div class="panel-head"><div><h2 class="panel-title" id="pitchCorrectionTitle">Dostrajanie śpiewu</h2><p class="panel-subtitle">Delikatnie lub mocno podciąga śpiewane nuty do skali utworu.</p></div></div>
+          <label class="chk"><input type="checkbox" id="pitchCorrectionCheck" disabled> Automatycznie poprawiaj wysokość nut</label>
+          <div class="calib-box"><div class="big" id="pitchNote">—</div><div id="pitchKey">Skala utworu: jeszcze nieznana</div></div>
+          <p class="control-note">Skala to zestaw nut, które zwykle pasują do utworu. MicStudio zgaduje ją ze śpiewu, więc wynik może być niedokładny.</p>
+          <p class="control-note" id="pitchCorrectionStatus">Działa tylko w profilu „Śpiew”. Potrzebuje chwili, by dopasować dźwięki, i dodaje około 33–36 ms opóźnienia samego przetwarzania.</p>
         </section>
         <details class="panel info-panel">
           <summary>Ustawienie FIFINE Q6</summary>
@@ -370,12 +371,12 @@ function syncPitchCorrectionUI(){
     if(currentPreset!=="singing") missing.push("wybierz preset „Śpiew”");
     if(!isLive) missing.push("włącz mikrofon");
     $("pitchCorrectionStatus").textContent="Aby uruchomić Auto-Tune, "+missing.join(" i ")+". Korekcja dodaje około 33–36 ms opóźnienia algorytmu.";
-  }else if(!check.checked) $("pitchCorrectionStatus").textContent="Gotowe do uruchomienia. Mocne strojenie z automatycznym szacunkiem tonacji; dodaje około 33–36 ms opóźnienia.";
+  }else if(!check.checked) $("pitchCorrectionStatus").textContent="Gotowe. Po włączeniu dopasowuje śpiewane nuty do rozpoznanego zestawu pasujących dźwięków; dodaje około 33–36 ms opóźnienia.";
 }
 function resetPitchDetection(){
   pitchHistogram.fill(0); pitchFeedbackCount=0; pitchKeyCandidate=""; pitchKeyCandidateStreak=0; pitchKeyStable="";
   if($("pitchNote")) $("pitchNote").textContent="—";
-  if($("pitchKey")) $("pitchKey").textContent="Tonacja: nieustalona";
+  if($("pitchKey")) $("pitchKey").textContent="Skala utworu: jeszcze nieznana";
 }
 function estimateSungKey(){
   const total=pitchHistogram.reduce((a,b)=>a+b,0);
@@ -412,7 +413,7 @@ function applyPitchEstimate(frequencyHz,voiced){
   pitchHistogram[pc]+=1; pitchFeedbackCount++;
   const inferred=estimateSungKey();
   if(!inferred){
-    if(!pitchKeyStable) $("pitchKey").textContent="Tonacja: wykrywam…";
+    if(!pitchKeyStable) $("pitchKey").textContent="Szukam pasujących nut…";
     return;
   }
   if(inferred.id===pitchKeyCandidate) pitchKeyCandidateStreak++;
@@ -422,14 +423,14 @@ function applyPitchEstimate(frequencyHz,voiced){
   const intervals=inferred.mode==="major"?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];
   const mask=Array(12).fill(false); intervals.forEach(step=>mask[(inferred.tonic+step)%12]=true);
   nodes.pitchNode?.port.postMessage({type:"notes",mask});
-  $("pitchKey").textContent="Tonacja ≈ "+NOTE_NAMES[inferred.tonic]+(inferred.mode==="major"?" dur":" moll");
-  $("pitchCorrectionStatus").textContent="Auto-Tune działa; tonacja jest szacowana z melodii i może być niedokładna. Opóźnienie korektora: około 33–36 ms.";
+  $("pitchKey").textContent="Pasujące nuty: "+NOTE_NAMES[inferred.tonic]+(inferred.mode==="major"?" (durowe)":" (molowe)");
+  $("pitchCorrectionStatus").textContent="Dostrajanie działa. Samo przetwarzanie dodaje około 33–36 ms; całkowite opóźnienie zależy też od komputera i słuchawek.";
 }
 function handlePitchWorkletMessage(node,message){
   if(nodes.pitchNode!==node) return;
   if(message.type==="ready"){
     const ms=message.latencyFrames/message.sampleRate*1000;
-    $("pitchCorrectionStatus").textContent="Auto-Tune aktywny · opóźnienie algorytmu ok. "+ms.toFixed(0)+" ms + wyjście audio. Śpiewaj kilka sekund, by oszacować tonację.";
+    $("pitchCorrectionStatus").textContent="Dostrajanie działa. Samo przetwarzanie dodaje ok. "+ms.toFixed(0)+" ms. Śpiewaj chwilę, aby oszacować pasujące nuty.";
   }else if(message.type==="pitch") applyPitchEstimate(message.frequencyHz,message.voiced);
   else if(message.type==="error"){
     if(nodes.pitchNode!==node) return;
@@ -453,7 +454,7 @@ async function enablePitchCorrection(){
   try{
     if(!context.audioWorklet||typeof AudioWorkletNode==="undefined") throw new Error("Ta przeglądarka nie obsługuje AudioWorklet.");
     if(!nodes.pitchModuleLoaded){
-      $("pitchCorrectionStatus").textContent="Ładuję korektor głosu…";
+      $("pitchCorrectionStatus").textContent="Ładuję dostrajanie śpiewu…";
       await context.audioWorklet.addModule(new URL("pitch-correction-worklet-v5.js",document.baseURI));
       if(context!==actx||!isLive||!$("pitchCorrectionCheck").checked) return;
     }
