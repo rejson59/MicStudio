@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="rgb-mode">
 <div id="iframeBanner">
   <span>Podgląd w ramce nie obsługuje mikrofonu.</span>
   <button onclick="window.open(location.href,'_blank')">Otwórz stronę w nowej karcie</button>
@@ -41,7 +41,7 @@
       </div>
     </section>
     <details class="side-settings" id="device-settings">
-      <summary>Ustawienia wejścia</summary>
+      <summary>Wygląd i wejście</summary>
       <div class="settings-content">
         <label class="chk"><input type="checkbox" id="nsCheck" checked> Odszumianie przeglądarki</label>
         <label class="chk"><input type="checkbox" id="monitorCheck" checked> Odsłuch na słuchawkach</label>
@@ -56,6 +56,10 @@
     <div class="topbar">
       <div class="crumb">MicStudio <span aria-hidden="true">/</span> Studio</div>
       <div class="topbar-right">
+        <label class="theme-toggle" for="rgbMode" title="Włącz lub wyłącz dynamiczny gradient">
+          <input type="checkbox" id="rgbMode" checked aria-label="Dynamiczny gradient RGB">
+          <span class="theme-swatch" aria-hidden="true"></span><span>RGB</span>
+        </label>
         <span class="badge">FIFINE Q6 · USB</span>
         <span class="badge">Przetwarzanie lokalne</span>
         <span class="badge" id="statusBadge">Nie podłączono</span>
@@ -78,6 +82,7 @@
             <span class="eyebrow">MONITOR</span>
           </div>
           <div class="visualizer">
+            <div class="viz-meta"><span>FALA · LIVE</span><span id="vizSampleRate">PRÓBKOWANIE · AUTO</span></div>
             <canvas id="viz" width="900" height="244" aria-label="Wizualizacja sygnału audio"></canvas>
             <div class="visualizer-empty" aria-hidden="true"><div class="empty-line"></div><strong>Brak aktywnego sygnału</strong><span>Włącz mikrofon, aby rozpocząć podgląd</span></div>
           </div>
@@ -196,7 +201,7 @@ function buildPresets(){
   Object.entries(PRESETS).forEach(([key,p])=>{
     const b=document.createElement("button");
     b.className="preset"+(key===currentPreset?" active":"");
-    b.innerHTML=`<span class="ico">${p.ico}</span><b>${p.name}</b><small>${p.desc}</small>`;
+    b.innerHTML=`<span class="ico" aria-hidden="true">${p.ico}</span><span class="preset-copy"><b>${p.name}</b><small>${p.desc}</small></span>`;
     b.onclick=()=>{applyPreset(key);toast("Preset: "+p.name);};
     g.appendChild(b);
   });
@@ -241,6 +246,7 @@ function writeState(s){$("sGain").value=s.gain;$("sGate").value=s.gate;$("sCompT
 /* ============ GRAF AUDIO ============ */
 function buildGraph(mediaStream){
   actx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+  $("vizSampleRate").textContent=(actx.sampleRate/1000).toFixed(1)+" kHz";
   if(actx.state==="suspended") actx.resume().catch(()=>{});
   const sourceNode=actx.createMediaStreamSource(mediaStream);
   const n={};
@@ -310,7 +316,7 @@ function drawLoop(){
   peakHold=Math.max(peakHold-0.15,peakDb);
 
   // fala
-  vctx.strokeStyle="#c2d99a"; vctx.lineWidth=2; vctx.beginPath();
+  vctx.strokeStyle="#55d7e8"; vctx.lineWidth=2; vctx.beginPath();
   const step=Math.ceil(buf.length/w);
   for(let x=0;x<w;x++){const v=buf[x*step]||0;const y=h/2+v*h*0.45;x===0?vctx.moveTo(x,y):vctx.lineTo(x,y);}
   vctx.stroke();
@@ -322,7 +328,7 @@ function drawLoop(){
     const v=spec[Math.floor(Math.pow(i/bars,1.4)*spec.length*0.7)]/255;
     const bh=v*h*0.5;
     const grad=vctx.createLinearGradient(0,h,0,h-bh);
-    grad.addColorStop(0,"#71835a"); grad.addColorStop(1,"#c2d99a");
+    grad.addColorStop(0,"#6554cf"); grad.addColorStop(1,"#55d7e8");
     vctx.fillStyle=grad; vctx.fillRect(i*bw+1,h-bh,bw-2,bh);
   }
   // metryki
@@ -594,6 +600,13 @@ async function runDiagnostics(){
 $("diagBtn").onclick=runDiagnostics;
 
 /* ============ START ============ */
+const rgbToggle=$("rgbMode");
+rgbToggle.checked=localStorage.getItem("micstudio-rgb")!=="off";
+document.body.classList.toggle("rgb-mode",rgbToggle.checked);
+rgbToggle.addEventListener("change",()=>{
+  document.body.classList.toggle("rgb-mode",rgbToggle.checked);
+  localStorage.setItem("micstudio-rgb",rgbToggle.checked?"on":"off");
+});
 document.querySelectorAll(".side-nav a").forEach(link=>link.addEventListener("click",()=>{
   document.querySelectorAll(".side-nav a").forEach(item=>item.classList.toggle("active",item===link));
 }));
