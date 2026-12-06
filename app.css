@@ -310,7 +310,7 @@ body::before {
     radial-gradient(ellipse 42% 43% at 82% 18%, #00b9d987 0%, transparent 76%),
     radial-gradient(ellipse 38% 48% at 60% 82%, #b83caa72 0%, transparent 78%),
     radial-gradient(ellipse 44% 38% at 10% 88%, #2451bd70 0%, transparent 78%),
-    linear-gradient(125deg, #0a0d17, #101126 48%, #09151d);
+    linear-gradient(125deg, #8f54ff 0%, #625aff 14%, #3986ff 27%, #16bfe8 40%, #18d8b2 53%, #87df67 66%, #e5d34e 78%, #ff9a48 89%, #f25373 97%, #c856dc 100%);
   background-size: 150% 150%, 145% 145%, 150% 150%, 160% 160%, 100% 100%;
   background-position: 0% 0%, 100% 0%, 70% 100%, 0% 90%, 50% 50%;
   filter: saturate(1.18);
