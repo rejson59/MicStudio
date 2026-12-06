@@ -185,11 +185,11 @@ const EQ_BANDS = [
 
 /* ============ STAN ============ */
 let actx=null, nodes={}, stream=null, demoNodes=null;
-let isLive=false, bypass=false, currentPreset="fifine";
+let isLive=false, bypass=false, currentPreset="discordStudio";
 let savedNoiseSuppression=true, lastVizFrame=0;
 let recorders=[], recChunks=[], recStart=0, recTimer=null, lastBlobs={};
 let noiseFloorDb=-70, peakHold=-99, coachTimer=0, gateTimer=null;
-let wizStep=0, wizChoice="podcast", calibSamples=[];
+let wizStep=0, wizChoice="discordStudio", calibSamples=[];
 
 /* ============ POMOCNICZE ============ */
 const $=id=>document.getElementById(id);
@@ -558,7 +558,7 @@ $("playTestBtn").onclick=()=>{
 
 /* ============ ZAPIS / RESET ============ */
 $("saveBtn").onclick=()=>{localStorage.setItem("micstudio-custom",JSON.stringify(readState()));toast("💾 Twoje ustawienia zapisane.");};
-$("resetBtn").onclick=()=>{localStorage.removeItem("micstudio-custom");applyPreset("fifine");toast("Resetuj do FIFINE Q6 — Studio.");};
+$("resetBtn").onclick=()=>{localStorage.removeItem("micstudio-custom");applyPreset("discordStudio");toast("Przywrócono: Studio · czysty sygnał.");};
 
 /* ============ KREATOR (WIZARD) ============ */
 const wizBody=$("wizBody");
@@ -665,7 +665,7 @@ document.querySelectorAll(".side-nav a").forEach(link=>link.addEventListener("cl
 buildPresets(); buildEQ(); bindControls();
 runDiagnostics();
 const saved=localStorage.getItem("micstudio-custom");
-if(saved){try{writeState(JSON.parse(saved));}catch(e){applyPreset("fifine");}}else{applyPreset("fifine");}
+if(saved){try{writeState(JSON.parse(saved));}catch(e){applyPreset("discordStudio");}}else{applyPreset("discordStudio");}
 if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){refreshDevices();}
 navigator.mediaDevices?.addEventListener?.("devicechange",refreshDevices);
 </script>

@@ -10,7 +10,7 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 ### Co potrafi
 - 🎙️ Podgląd mikrofonu na żywo: fala + widmo + metryki (RMS, peak, szum tła)
 - ✨ Łańcuch studyjny: high-pass → EQ 5-pasmowy → kompresor → bramka szumów → limiter
-- 🎚️ Presety 1-kliknięciem: profil Studio bez obróbki (jak opis w Discordzie), FIFINE Q6, Podcast, Gaming, Streamer, Śpiew, Biuro/Zoom, Kino/ASMR
+- 🎚️ Presety 1-kliknięciem: domyślny profil Studio bez obróbki (jak opis w Discordzie), FIFINE Q6, Podcast, Gaming, Streamer, Śpiew, Biuro/Zoom, Kino/ASMR
 - 🧑‍🏫 AI Coach — podpowiada: za cicho / za głośno / clipping / wysoki szum tła
 - 🔀 Porównanie A/B: surowy vs. przetworzony (na żywo)
 - ⏺️ Nagrywanie obu wersji + odtwarzanie i pobieranie jako WAV (16-bit PCM) lub WebM
