@@ -167,6 +167,7 @@
 /* ============ PRESETY ============ */
 const PRESETS = {
   discordStudio: {name:"Studio · czysty sygnał", ico:"◉", desc:"Otwarty mikrofon bez EQ, kompresji, bramki i filtrów przeglądarki.", gain:0, gate:-60, compT:0, compR:1, lim:0, mon:80, eq:[0,0,0,0,0]},
+  voiceover: {name:"Lektor · ciepły i wyraźny", ico:"🎙️", desc:"Subtelnie pełniejszy, czytelny głos bez zmiany jego wysokości.", gain:0, gate:-58, compT:-24, compR:2.5, lim:-3, mon:80, eq:[2,-2,0,1,0]},
   fifine:  {name:"FIFINE Q6 — Studio", ico:"🎙️", desc:"Dostrojony pod Twój mikrofon. Ciepło + klarowność.", gain:14, gate:-42, compT:-20, compR:3, lim:-3, mon:80, eq:[3,2,0,4,2]},
   podcast: {name:"Podcast", ico:"🎧", desc:"Ciepły, pełny głos jak w radiu. Do rozmów i nagrań.", gain:14, gate:-44, compT:-22, compR:3.5, lim:-3, mon:80, eq:[4,3,0,3,2]},
   gaming:  {name:"Gaming / Komunikacja", ico:"🎮", desc:"Wyraźny głos na Discordzie, szum klawiatury wyciszony.", gain:16, gate:-38, compT:-18, compR:2.5, lim:-2, mon:85, eq:[2,1,1,6,3]},
@@ -237,7 +238,8 @@ function bindControls(){
 function applyPreset(key){
   currentPreset=key; const p=PRESETS[key];
   const clean=key==="discordStudio";
-  if(clean){
+  const naturalInput=clean||key==="voiceover";
+  if(naturalInput){
     if(!$('nsCheck').disabled) savedNoiseSuppression=$('nsCheck').checked;
     $('nsCheck').checked=false; $('nsCheck').disabled=true;
   }else{
@@ -249,7 +251,7 @@ function applyPreset(key){
   p.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});
   buildPresets();
   if(nodes.processedGain) setBypass(clean);
-  if(isLive) applyMicConstraints(clean);
+  if(isLive) applyMicConstraints(naturalInput);
 }
 function readState(){return {gain:+$("sGain").value,gate:+$("sGate").value,compT:+$("sCompT").value,compR:+$("sCompR").value,lim:+$("sLim").value,mon:+$("sMon").value,eq:EQ_BANDS.map((_,i)=>+$("eq"+i).value)};}
 function writeState(s){$("sGain").value=s.gain;$("sGate").value=s.gate;$("sCompT").value=s.compT;$("sCompR").value=s.compR;$("sLim").value=s.lim;$("sMon").value=s.mon;["sGain","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));s.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});}
@@ -384,8 +386,8 @@ async function refreshDevices(){
     sel.value=cur;
   }catch(e){/* brak dostępu */}
 }
-function getInputConstraints(clean=currentPreset==="discordStudio"){
-  return {echoCancellation:!clean,noiseSuppression:clean?false:$("nsCheck").checked,autoGainControl:false};
+function getInputConstraints(naturalInput=currentPreset==="discordStudio"||currentPreset==="voiceover"){
+  return {echoCancellation:!naturalInput,noiseSuppression:naturalInput?false:$("nsCheck").checked,autoGainControl:false};
 }
 async function getMicStream(){
   const devId=$("deviceSelect").value;
@@ -397,10 +399,10 @@ async function getMicStream(){
     throw e;
   }
 }
-async function applyMicConstraints(clean=currentPreset==="discordStudio"){
+async function applyMicConstraints(naturalInput=currentPreset==="discordStudio"||currentPreset==="voiceover"){
   const track=stream?.getAudioTracks?.()[0];
   if(!track?.applyConstraints) return;
-  try{await track.applyConstraints(getInputConstraints(clean));runDiagnostics();}
+  try{await track.applyConstraints(getInputConstraints(naturalInput));runDiagnostics();}
   catch(e){
     console.warn("Przeglądarka nie przyjęła ustawień wejścia dla profilu",e);
     toast("Tor audio MicStudio przełączono, ale ustawienia wejścia przeglądarki wymagają ponownego uruchomienia mikrofonu.");
