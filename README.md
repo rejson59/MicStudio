@@ -11,6 +11,7 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 - 🎙️ Podgląd mikrofonu na żywo: fala + widmo + metryki (RMS, peak, szum tła)
 - ✨ Łańcuch studyjny: high-pass → EQ 5-pasmowy → kompresor → bramka szumów → limiter
 - 🎚️ Presety 1-kliknięciem: domyślny profil Studio bez obróbki, FIFINE Q6 z EQ i łagodnym wyrównaniem głosu, opcjonalny Studio · równy poziom, Podcast, Gaming, Streamer, Śpiew, Biuro/Zoom, Kino/ASMR
+- 🎼 Eksperymentalny Auto-Tune w profilu Śpiew: strojenie na żywo i orientacyjne wykrywanie tonacji; dodaje ok. 33–36 ms opóźnienia algorytmu
 - 🧑‍🏫 AI Coach — podpowiada: za cicho / za głośno / clipping / wysoki szum tła
 - 🔀 Porównanie A/B: surowy vs. przetworzony (na żywo)
 - ⏺️ Nagrywanie obu wersji + odtwarzanie i pobieranie jako WAV (16-bit PCM) lub WebM
@@ -40,6 +41,9 @@ Używaj **słuchawek**, inaczej usłyszysz sprzężenie.
 - Pop filtr obowiązkowy do podcastów/śpiewu
 - Kardioidalna charakterystyka: przód do siebie, tył do głośników/okna
 - Nie stawiaj na biurku bez amortyzatora (drgania klawiatury)
+
+### Licencje
+Eksperymentalna korekcja śpiewu korzysta z vendored `tunelet@0.4.0` (MIT); kod źródłowy i licencja są w `vendor/tunelet/`.
 
 ### Plan rozwoju
 - **Faza 2:** aplikacja desktopowa (Tauri) — wiele urządzeń, profile, zapisywanie

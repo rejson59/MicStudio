@@ -132,6 +132,12 @@
           <div class="eq-grid" id="eqGrid"></div>
           <p class="control-note">Zmiany są zapisywane tylko wtedy, gdy wybierzesz „Zapisz profil”.</p>
         </section>
+        <section class="panel" id="pitchCorrectionPanel" aria-labelledby="pitchCorrectionTitle">
+          <div class="panel-head"><div><h2 class="panel-title" id="pitchCorrectionTitle">Auto-Tune · eksperyment</h2><p class="panel-subtitle">Mocne strojenie do szacowanej tonacji utworu.</p></div></div>
+          <label class="chk"><input type="checkbox" id="pitchCorrectionCheck" disabled> Korekcja wysokości na żywo</label>
+          <div class="calib-box"><div class="big" id="pitchNote">—</div><div id="pitchKey">Tonacja: nieustalona</div></div>
+          <p class="control-note" id="pitchCorrectionStatus">Wybierz preset „Śpiew” i włącz mikrofon. Korekcja dodaje około 33–36 ms opóźnienia algorytmu.</p>
+        </section>
         <details class="panel info-panel">
           <summary>Ustawienie FIFINE Q6</summary>
           <div class="info-body">
@@ -172,7 +178,7 @@ const PRESETS = {
   podcast: {name:"Podcast", ico:"🎧", desc:"Ciepły, pełny głos jak w radiu. Do rozmów i nagrań.", gain:14, gate:-44, compT:-22, compR:3.5, lim:-3, mon:80, eq:[4,3,0,3,2]},
   gaming:  {name:"Gaming / Komunikacja", ico:"🎮", desc:"Wyraźny głos na Discordzie, szum klawiatury wyciszony.", gain:16, gate:-38, compT:-18, compR:2.5, lim:-2, mon:85, eq:[2,1,1,6,3]},
   streamer: {name:"Streamer", ico:"🔴", desc:"Energiczny, przebija się przez grę i muzykę.", gain:15, gate:-40, compT:-19, compR:3, lim:-2, mon:80, eq:[3,1,1,5,3]},
-  singing: {name:"Śpiew", ico:"🎤", desc:"Szerokie pasmo, lekka przestrzeń, bez miażdżenia wokalu.", gain:12, gate:-48, compT:-24, compR:2, lim:-4, mon:75, eq:[2,1,0,3,4]},
+  singing: {name:"Śpiew", ico:"🎤", desc:"Szerokie pasmo i łagodna dynamika; opcjonalny Auto-Tune eksperymentalny.", gain:12, gate:-60, compT:-24, compR:2, lim:-4, mon:75, eq:[2,1,0,3,4]},
   office:  {name:"Biuro / Zoom", ico:"💼", desc:"Maksymalna czystość głosu, reszta świata znika.", gain:15, gate:-36, compT:-18, compR:3, lim:-3, mon:80, eq:[1,0,1,6,2]},
   cinema:  {name:"Kino / ASMR", ico:"🎬", desc:"Głębia, ciepło, delikatne pogłosienie. Do filmów i ASMR.", gain:13, gate:-46, compT:-23, compR:2.5, lim:-4, mon:75, eq:[5,3,-1,2,3]},
 };
@@ -191,6 +197,10 @@ let savedNoiseSuppression=true, lastVizFrame=0;
 let recorders=[], recChunks=[], recStart=0, recTimer=null, lastBlobs={};
 let noiseFloorDb=-70, peakHold=-99, coachTimer=0, gateTimer=null;
 let wizStep=0, wizChoice="discordStudio", calibSamples=[];
+const NOTE_NAMES=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const MAJOR_KEY_PROFILE=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+const MINOR_KEY_PROFILE=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+let pitchHistogram=Array(12).fill(0), pitchFeedbackCount=0, pitchKeyCandidate="", pitchKeyCandidateStreak=0, pitchKeyStable="";
 
 /* ============ POMOCNICZE ============ */
 const $=id=>document.getElementById(id);
@@ -222,7 +232,7 @@ function setEQ(i,val){
   $("eqV"+i).textContent=(val>0?"+":"")+val+" dB";
   if(nodes.eq && nodes.eq[i]) nodes.eq[i].gain.value=val;
 }
-function usesNaturalInput(key=currentPreset){return key==="discordStudio"||key==="voiceLevel"||key==="fifine";}
+function usesNaturalInput(key=currentPreset){return key==="discordStudio"||key==="voiceLevel"||key==="fifine"||key==="singing";}
 function bindSlider(id,vid,fmt,fn){
   const el=$(id);
   const upd=()=>{$(vid).textContent=fmt(+el.value);fn(+el.value);};
@@ -252,6 +262,11 @@ function applyPreset(key){
   p.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});
   buildPresets();
   if(nodes.processedGain) setBypass(clean);
+  if(key!=="singing"&&$("pitchCorrectionCheck").checked){
+    $("pitchCorrectionCheck").checked=false;
+    disablePitchCorrection(); resetPitchDetection();
+  }
+  syncPitchCorrectionUI();
   if(isLive) applyMicConstraints(naturalInput);
 }
 function readState(){return {gain:+$("sGain").value,gate:+$("sGate").value,compT:+$("sCompT").value,compR:+$("sCompR").value,lim:+$("sLim").value,mon:+$("sMon").value,eq:EQ_BANDS.map((_,i)=>+$("eq"+i).value)};}
@@ -293,7 +308,7 @@ function buildGraph(mediaStream){
   n.analyserOut.connect(n.analysisMute); n.analysisMute.connect(actx.destination);
   n.masterGain.connect(n.streamDest);
   n.inputGain.connect(n.rawRecGain); n.rawRecGain.connect(n.rawStreamDest);
-  nodes=n; nodes.source=sourceNode;
+  nodes=n; nodes.source=sourceNode; nodes.preComp=prev;
 
   // bramka szumów — prosta, w pętli
   const buf=new Float32Array(n.analyserIn.fftSize);
@@ -318,6 +333,125 @@ function setBypass(raw){
   $("abRaw").classList.toggle("active",raw);
   $("abProc").classList.toggle("active",!raw);
 }
+function syncPitchCorrectionUI(){
+  const check=$("pitchCorrectionCheck"); if(!check) return;
+  const eligible=isLive&&currentPreset==="singing";
+  check.disabled=!eligible&&!check.checked;
+  if(!check.checked&&!eligible) $("pitchCorrectionStatus").textContent="Wybierz preset „Śpiew” i włącz mikrofon. Korekcja dodaje około 33–36 ms opóźnienia algorytmu.";
+  else if(!check.checked) $("pitchCorrectionStatus").textContent="Opcjonalne, mocne strojenie z automatycznym szacunkiem tonacji. Dodaje około 33–36 ms opóźnienia.";
+}
+function resetPitchDetection(){
+  pitchHistogram.fill(0); pitchFeedbackCount=0; pitchKeyCandidate=""; pitchKeyCandidateStreak=0; pitchKeyStable="";
+  if($("pitchNote")) $("pitchNote").textContent="—";
+  if($("pitchKey")) $("pitchKey").textContent="Tonacja: nieustalona";
+}
+function estimateSungKey(){
+  const total=pitchHistogram.reduce((a,b)=>a+b,0);
+  const active=pitchHistogram.filter(v=>v>0.8).length;
+  if(pitchFeedbackCount<12||total<8||active<3) return null;
+  const meanX=total/12;
+  let best=null,second=null;
+  for(const mode of ["major","minor"]){
+    const profile=mode==="major"?MAJOR_KEY_PROFILE:MINOR_KEY_PROFILE;
+    const meanY=profile.reduce((a,b)=>a+b,0)/12;
+    const varianceY=profile.reduce((sum,v)=>sum+(v-meanY)**2,0);
+    for(let tonic=0;tonic<12;tonic++){
+      let numerator=0,varianceX=0;
+      for(let pc=0;pc<12;pc++){
+        const x=pitchHistogram[pc]-meanX;
+        const y=profile[(pc-tonic+12)%12]-meanY;
+        numerator+=x*y; varianceX+=x*x;
+      }
+      const score=varianceX&&varianceY?numerator/Math.sqrt(varianceX*varianceY):0;
+      const candidate={tonic,mode,score,id:tonic+":"+mode};
+      if(!best||score>best.score){second=best;best=candidate;}
+      else if(!second||score>second.score) second=candidate;
+    }
+  }
+  if(!best||best.score<0.15||!second||best.score-second.score<0.025) return null;
+  return best;
+}
+function applyPitchEstimate(frequencyHz,voiced){
+  if(!voiced||!Number.isFinite(frequencyHz)||frequencyHz<40||frequencyHz>1100) return;
+  const midi=Math.round(69+12*Math.log2(frequencyHz/440));
+  const pc=((midi%12)+12)%12;
+  $("pitchNote").textContent=NOTE_NAMES[pc]+(Math.floor(midi/12)-1);
+  for(let i=0;i<12;i++) pitchHistogram[i]*=0.96;
+  pitchHistogram[pc]+=1; pitchFeedbackCount++;
+  const inferred=estimateSungKey();
+  if(!inferred){
+    if(!pitchKeyStable) $("pitchKey").textContent="Tonacja: wykrywam…";
+    return;
+  }
+  if(inferred.id===pitchKeyCandidate) pitchKeyCandidateStreak++;
+  else{pitchKeyCandidate=inferred.id;pitchKeyCandidateStreak=1;}
+  if(pitchKeyCandidateStreak<3||pitchKeyStable===inferred.id) return;
+  pitchKeyStable=inferred.id;
+  const intervals=inferred.mode==="major"?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];
+  const mask=Array(12).fill(false); intervals.forEach(step=>mask[(inferred.tonic+step)%12]=true);
+  nodes.pitchNode?.port.postMessage({type:"notes",mask});
+  $("pitchKey").textContent="Tonacja ≈ "+NOTE_NAMES[inferred.tonic]+(inferred.mode==="major"?" dur":" moll");
+  $("pitchCorrectionStatus").textContent="Auto-Tune działa; tonacja jest szacowana z melodii i może być niedokładna. Opóźnienie korektora: około 33–36 ms.";
+}
+function handlePitchWorkletMessage(node,message){
+  if(nodes.pitchNode!==node) return;
+  if(message.type==="ready"){
+    const ms=message.latencyFrames/message.sampleRate*1000;
+    $("pitchCorrectionStatus").textContent="Auto-Tune aktywny · opóźnienie algorytmu ok. "+ms.toFixed(0)+" ms + wyjście audio. Śpiewaj kilka sekund, by oszacować tonację.";
+  }else if(message.type==="pitch") applyPitchEstimate(message.frequencyHz,message.voiced);
+  else if(message.type==="error"){
+    if(nodes.pitchNode!==node) return;
+    $("pitchCorrectionCheck").checked=false;
+    disablePitchCorrection(); resetPitchDetection();
+    $("pitchCorrectionStatus").textContent="Auto-Tune niedostępny: "+message.message+". Dźwięk wrócił do zwykłego profilu Śpiew.";
+    toast("Nie udało się uruchomić Auto-Tune; zwykły odsłuch pozostaje aktywny.");
+  }
+}
+async function enablePitchCorrection(){
+  if(!isLive||currentPreset!=="singing"||!actx){
+    $("pitchCorrectionCheck").checked=false; syncPitchCorrectionUI();
+    toast("Auto-Tune działa tylko przy włączonym mikrofonie i presecie „Śpiew”."); return;
+  }
+  if(nodes.pitchNode) return;
+  const context=actx;
+  try{
+    if(!context.audioWorklet||typeof AudioWorkletNode==="undefined") throw new Error("Ta przeglądarka nie obsługuje AudioWorklet.");
+    if(!nodes.pitchModuleLoaded){
+      $("pitchCorrectionStatus").textContent="Ładuję korektor głosu…";
+      await context.audioWorklet.addModule(new URL("pitch-correction-worklet.js",document.baseURI));
+      if(context!==actx||!isLive||!$("pitchCorrectionCheck").checked) return;
+      nodes.pitchModuleLoaded=true;
+    }
+    if(context!==actx||!isLive||!$("pitchCorrectionCheck").checked) return;
+    resetPitchDetection();
+    const node=new AudioWorkletNode(context,"micstudio-pitch-correction",{
+      numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit"
+    });
+    node.port.onmessage=event=>handlePitchWorkletMessage(node,event.data||{});
+    nodes.pitchNode=node;
+    nodes.preComp.disconnect(nodes.comp);
+    nodes.preComp.connect(node); node.connect(nodes.comp);
+    $("pitchCorrectionStatus").textContent="Korektor uruchamia się; w tym czasie sygnał przechodzi bez zmian.";
+  }catch(error){
+    $("pitchCorrectionCheck").checked=false;
+    disablePitchCorrection();
+    $("pitchCorrectionStatus").textContent="Auto-Tune niedostępny: "+(error?.message||String(error));
+    toast("Nie udało się uruchomić Auto-Tune; zwykły odsłuch pozostaje aktywny.");
+  }
+}
+function disablePitchCorrection(){
+  const node=nodes.pitchNode;
+  if(!node) return;
+  try{node.port.postMessage({type:"dispose"});}catch(e){}
+  try{nodes.preComp.disconnect(node);}catch(e){}
+  try{node.disconnect();}catch(e){}
+  try{nodes.preComp.connect(nodes.comp);}catch(e){}
+  nodes.pitchNode=null;
+}
+$("pitchCorrectionCheck").addEventListener("change",event=>{
+  if(event.target.checked) enablePitchCorrection();
+  else{disablePitchCorrection();resetPitchDetection();syncPitchCorrectionUI();}
+});
 $("abRaw").onclick=()=>setBypass(true);
 $("abProc").onclick=()=>setBypass(false);
 
@@ -472,6 +606,7 @@ function stopAll(){
   isLive=false;
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
   if(demoNodes){try{demoNodes.osc.stop();demoNodes.lfo.stop();}catch(e){} demoNodes=null;}
+  if($("pitchCorrectionCheck").checked){$("pitchCorrectionCheck").checked=false;disablePitchCorrection();resetPitchDetection();}
   if(gateTimer){clearInterval(gateTimer);gateTimer=null;}
   if(actx){actx.close().catch(()=>{});actx=null;nodes={};}
   updateLiveUI(false);
@@ -485,6 +620,7 @@ function updateLiveUI(live){
   b.textContent=live?"Mikrofon aktywny":"Nie podłączono";
   b.className="badge"+(live?" live":"");
   if(!live){$("levelFill").style.width="0%";$("coach").textContent="Włącz mikrofon, aby zobaczyć poziom sygnału i wskazówki.";}
+  syncPitchCorrectionUI();
 }
 $("startBtn").onclick=()=>{isLive?stopAll():startMic();};
 $("demoBtn").onclick=startDemo;
