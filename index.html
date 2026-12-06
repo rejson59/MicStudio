@@ -139,6 +139,9 @@ footer .card{font-size:13px}
       <label class="chk"><input type="checkbox" id="nsCheck" checked> Wbudowane odszumianie przeglądarki</label>
       <label class="chk"><input type="checkbox" id="monitorCheck" checked> Podgląd na słuchawkach (monitor)</label>
       <p class="hint">⚠️ Używaj <b>słuchawek</b>, inaczej usłyszysz sprzężenie. Przeglądarka poprosi o zgodę na mikrofon — kliknij <b>Zezwól</b>.</p>
+      <div style="height:10px"></div>
+      <button class="btn btn-ghost btn-sm" id="diagBtn" style="width:100%">🔍 Diagnostyka mikrofonu</button>
+      <div class="tip" id="diagBox" style="margin-top:10px;white-space:pre-line">Kliknij „Diagnostyka", jeśli mikrofon nie rusza — pokaże dokładną przyczynę.</div>
     </section>
 
     <section class="card">
@@ -456,26 +459,53 @@ async function refreshDevices(){
     sel.value=cur;
   }catch(e){/* brak dostępu */}
 }
+async function getMicStream(){
+  const devId=$("deviceSelect").value;
+  const base={echoCancellation:true,noiseSuppression:$("nsCheck").checked,autoGainControl:false};
+  try{
+    return await navigator.mediaDevices.getUserMedia({audio:{...base,deviceId:devId?{exact:devId}:undefined}});
+  }catch(e){
+    // Gdy poprzednio wybrane urządzenie zniknęło, spróbuj ponownie na domyślnym wejściu.
+    if(e&&e.name==="OverconstrainedError"&&devId) return await navigator.mediaDevices.getUserMedia({audio:base});
+    throw e;
+  }
+}
+function showMicError(name,message){
+  const inFrame=window.self!==window.top;
+  let text="";
+  if(name==="NotAllowedError"||name==="PermissionDeniedError") text="⛔ Przeglądarka zablokowała mikrofon. Kliknij kłódkę 🔒 przy adresie strony → Ustawienia witryny → Mikrofon: Zezwól, a potem odśwież. Sprawdź też uprawnienia mikrofonu dla Chrome/Edge w ustawieniach prywatności Windows.";
+  else if(name==="NotFoundError"||name==="DevicesNotFoundError") text="🔌 Nie znaleziono mikrofonu. Sprawdź, czy FIFINE Q6 jest podłączony i widoczny w Windows: Ustawienia → System → Dźwięk.";
+  else if(name==="NotReadableError"||name==="TrackStartError") text="🔒 Mikrofon jest zajęty lub niedostępny. Zamknij Discord, OBS, Zoom i inne aplikacje korzystające z mikrofonu, a potem spróbuj ponownie.";
+  else if(name==="OverconstrainedError"||name==="ConstraintNotSatisfiedError") text="🎛️ Wybrane wejście nie jest dostępne. Wybierz „Domyślny mikrofon” z listy i ponów próbę.";
+  else if(name==="SecurityError") text="🔐 Mikrofon wymaga HTTPS i otwarcia strony bezpośrednio w karcie przeglądarki.";
+  else if(name==="AudioSetupError") text="✅ Zgoda na mikrofon została przyznana, ale wystąpił błąd uruchamiania przetwarzania audio"+(message?" ("+message+")":"")+". Odśwież stronę i spróbuj ponownie.";
+  else text="⚠️ Nie udało się uruchomić mikrofonu ("+(name||"błąd")+")"+(message?": "+message:"")+".";
+  if(inFrame) text+=" Jesteś w ramce podglądu — otwórz stronę w nowej karcie.";
+  toast(text);
+  const c=$("coach"); c.className="coach bad"; c.textContent=text;
+  const d=$("diagBox"); if(d) d.textContent=text;
+}
 async function startMic(){
   if(isLive) return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showMicError("SecurityError","");return;}
+  let permissionGranted=false;
   try{
-    const devId=$("deviceSelect").value;
-    stream=await navigator.mediaDevices.getUserMedia({audio:{
-      deviceId:devId?{exact:devId}:undefined,
-      echoCancellation:true,
-      noiseSuppression:$("nsCheck").checked,
-      autoGainControl:false,
-    }});
-    const src=actx?null:null;
-    buildGraph(new MediaStreamAudioSourceNode(actx||new AudioContext(),{mediaStream:stream}));
-    // buildGraph tworzy własny AudioContext — poprawka: użyj jego kontekstu dla źródła
+    stream=await getMicStream();
+    permissionGranted=true;
+    buildGraph(stream);
     isLive=true; updateLiveUI(true);
     await refreshDevices();
     toast("Mikrofon włączony 🎉");
+    runDiagnostics();
   }catch(e){
     console.error(e);
-    const inFrame=window.self!==window.top;
-    toast(inFrame?"⚠️ W podglądzie (ramce) mikrofon jest zablokowany — otwórz stronę w nowej karcie (przycisk u góry).":"⚠️ Brak dostępu do mikrofonu. Sprawdź zgodę w przeglądarce (ikona kłódki w pasku adresu).");
+    if(permissionGranted){
+      // Dostęp jest przyznany — nie pokazuj mylącego komunikatu o odmowie.
+      stream?.getTracks().forEach(t=>t.stop()); stream=null;
+      if(gateTimer){clearInterval(gateTimer);gateTimer=null;}
+      if(actx){actx.close().catch(()=>{});actx=null;nodes={};}
+      showMicError("AudioSetupError",e.message||"");
+    }else showMicError(e.name||"Error",e.message||"");
   }
 }
 function startDemo(){
@@ -490,9 +520,9 @@ function startDemo(){
   lfo.connect(lfoG); lfoG.connect(g.gain); g.gain.value=0.25;
   osc.connect(lp); lp.connect(g); osc.start(); lfo.start();
   demoNodes={osc,lfo};
-  // buildGraph tworzy własny kontekst — podepnij demo przez MediaStreamDestination
+  // podepnij demo przez MediaStreamDestination (strumień działa między kontekstami)
   const dest=ctx.createMediaStreamDestination(); g.connect(dest);
-  buildGraph(new MediaStreamAudioSourceNode(actx,{mediaStream:dest.stream}));
+  buildGraph(dest.stream);
   isLive=true; updateLiveUI(true);
   toast("Tryb demo — syntetyczny głos. Włącz prawdziwy mikrofon, żeby usłyszeć siebie.");
 }
@@ -596,8 +626,29 @@ function finishCalibration(){
   toast("Kalibracja: wzmocnienie "+(target>0?"+":"")+target+" dB");
 }
 
+/* ============ DIAGNOSTYKA ============ */
+async function runDiagnostics(){
+  const box=$("diagBox"); if(!box) return;
+  const rows=[];
+  rows.push("🔐 HTTPS: "+(window.isSecureContext?"✅ tak":"❌ nie — mikrofon wymaga HTTPS"));
+  rows.push("🖼️ Ramka: "+(window.self!==window.top?"⚠️ tak — otwórz w nowej karcie":"✅ nie"));
+  rows.push("🎙️ API mikrofonu: "+(navigator.mediaDevices?.getUserMedia?"✅ dostępne":"❌ niedostępne"));
+  try{
+    const p=await navigator.permissions.query({name:"microphone"});
+    rows.push("🔑 Zgoda: "+p.state+(p.state==="denied"?" — zmień ustawienie przy kłódce 🔒 obok adresu strony":""));
+  }catch(e){rows.push("🔑 Status zgody: niedostępny w tej przeglądarce");}
+  try{
+    const devs=await navigator.mediaDevices.enumerateDevices();
+    const mics=devs.filter(d=>d.kind==="audioinput");
+    rows.push("🎧 Urządzenia wejściowe: "+mics.length+(mics.length?" — "+mics.map(m=>m.label||"mikrofon").join(", "):""));
+  }catch(e){rows.push("🎧 Nie można odczytać listy urządzeń");}
+  box.textContent=rows.join("\n");
+}
+$("diagBtn").onclick=runDiagnostics;
+
 /* ============ START ============ */
 buildPresets(); buildEQ(); bindControls();
+runDiagnostics();
 const saved=localStorage.getItem("micstudio-custom");
 if(saved){try{writeState(JSON.parse(saved));}catch(e){applyPreset("fifine");}}else{applyPreset("fifine");}
 if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){refreshDevices();}
