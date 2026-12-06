@@ -148,6 +148,7 @@ audio { display: block; width: 100%; height: 29px; margin-top: 5px; }
 .slider-row .top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; color: #c5c8bd; font-size: 10px; }
 .slider-row .top span:last-child { color: var(--accent); font-variant-numeric: tabular-nums; }
 input[type=range] { width: 100%; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+input[type=range]:disabled { opacity: .4; cursor: not-allowed; }
 .eq-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .eq-band { display: grid; justify-items: center; gap: 4px; text-align: center; }
 .eq-band input[type=range] { width: 100%; height: 76px; writing-mode: vertical-lr; direction: rtl; }

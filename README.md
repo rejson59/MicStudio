@@ -11,7 +11,8 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 - 🎙️ Podgląd mikrofonu na żywo: fala + widmo + metryki (RMS, peak, szum tła)
 - ✨ Łańcuch studyjny: high-pass → EQ 5-pasmowy → kompresor → bramka szumów → limiter
 - 🎚️ Presety 1-kliknięciem: domyślny profil Studio bez obróbki, FIFINE Q6 z EQ i łagodnym wyrównaniem głosu, opcjonalny Studio · równy poziom, Podcast, Broadcast · ciepły EQ, Gaming, Streamer, Śpiew, Biuro/Zoom, Kino/ASMR
-- 🎼 Eksperymentalny Auto-Tune w profilu Śpiew: strojenie na żywo i orientacyjne wykrywanie tonacji; dodaje ok. 33–36 ms opóźnienia algorytmu
+- 🎼 Eksperymentalne dostrajanie śpiewu w profilu Śpiew: strojenie na żywo i orientacyjne wykrywanie skali; dodaje ok. 33–36 ms opóźnienia algorytmu
+- 🎚️ Opcjonalne czyszczenie głosu: wolne wyrównywanie głośności, kompresja tylko najniższego pasma przy głoskach „p/b” oraz tylko wysokiego pasma przy „s/ś”; efekty są domyślnie wyłączone
 - 🧑‍🏫 AI Coach — podpowiada: za cicho / za głośno / clipping / wysoki szum tła
 - 🔀 Porównanie A/B: surowy vs. przetworzony (na żywo)
 - ⏺️ Nagrywanie obu wersji + odtwarzanie i pobieranie jako WAV (16-bit PCM) lub WebM
@@ -22,7 +23,7 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 - 💾 Zapisywanie własnych ustawień (localStorage)
 
 ### Wersja z cache-bustingiem
-Jeśli GitHub Pages lub przeglądarka nadal pokazuje starą wersję, otwórz bezpośrednio `https://rejson59.github.io/MicStudio/autotune.html` (build AT-v5).
+Jeśli GitHub Pages lub przeglądarka nadal pokazuje starą wersję, otwórz bezpośrednio `https://rejson59.github.io/MicStudio/autotune.html` (build Voice v1).
 
 ### Jak uruchomić
 ```bash

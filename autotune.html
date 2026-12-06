@@ -131,6 +131,16 @@
           <div class="slider-row"><div class="top"><span>Limit głośności <details class="help-inline"><summary aria-label="Co robi limit głośności?">i</summary><span class="help-copy">Ustawia sufit dla najgłośniejszych szczytów, by ograniczyć przester. Niższa wartość mocniej ścisza nagłe skoki.</span></details></span><span id="vLim">-3 dB</span></div><input type="range" id="sLim" min="-12" max="0" step="1" value="-3" aria-label="Limit maksymalnej głośności"></div>
           <div class="slider-row"><div class="top"><span>Głośność w słuchawkach <details class="help-inline"><summary aria-label="Co zmienia głośność odsłuchu?">i</summary><span class="help-copy">Zmienia tylko to, jak głośno słyszysz siebie w MicStudio — nie wzmacnia mikrofonu dla innych aplikacji.</span></details></span><span id="vMon">80%</span></div><input type="range" id="sMon" min="0" max="100" step="1" value="80" aria-label="Głośność własnego odsłuchu"></div>
         </details>
+        <details class="panel settings-disclosure" id="cleanupSection" aria-labelledby="cleanupTitle">
+          <summary class="panel-head disclosure-summary"><div><h2 class="panel-title" id="cleanupTitle">Wygładzanie głosu</h2><p class="panel-subtitle">Opcjonalne wyrównanie głośności oraz łagodzenie „p/b” i „s/ś”</p></div></summary>
+          <div class="setting-help-row"><label class="chk"><input type="checkbox" id="autoLevelCheck"> Wyrównuj głośność automatycznie</label><details class="help-inline"><summary aria-label="Jak działa automatyczne wyrównanie?">i</summary><span class="help-copy">Powoli podbija cichszą mowę i przycisza głośniejszą. Nie działa w ciszy, żeby nie wyciągać szumu. Zostaw wyłączone, jeśli wolisz stałe ręczne ustawienie.</span></details></div>
+          <div class="slider-row" id="autoLevelTargetRow"><div class="top"><span>Jak głośny ma być głos? <details class="help-inline"><summary aria-label="Co oznacza cel głośności?">i</summary><span class="help-copy">To przybliżony cel dla mowy. Wyższa wartość = głośniejszy głos. −22 dB to punkt startowy; zmieniaj po odsłuchu.</span></details></span><span id="vAutoLevelTarget">−22 dB</span></div><input type="range" id="sAutoLevelTarget" min="-30" max="-16" step="1" value="-22" aria-label="Docelowy poziom automatycznego wyrównania" disabled></div>
+          <div class="setting-help-row"><label class="chk"><input type="checkbox" id="dePopCheck"> Zmiękczaj podmuchy „p/b”</label><details class="help-inline"><summary aria-label="Jak działa zmiękczanie podmuchów?">i</summary><span class="help-copy">Ścisza tylko najniższy bas w mocnych podmuchach, zamiast przycinać cały głos. Może trochę zmniejszyć jego głębię; reguluj delikatnie.</span></details></div>
+          <div class="slider-row"><div class="top"><span>Siła zmiękczania podmuchów <details class="help-inline"><summary aria-label="Co zmienia czułość podmuchów?">i</summary><span class="help-copy">Niższa wartość reaguje na cichsze podmuchy, wyższa tylko na mocne. Jeśli głos traci bas, ustaw mniej czułe działanie.</span></details></span><span id="vDePop">−24 dB</span></div><input type="range" id="sDePop" min="-40" max="-12" step="1" value="-24" aria-label="Czułość zmiękczania podmuchów" disabled></div>
+          <div class="setting-help-row"><label class="chk"><input type="checkbox" id="deEssCheck"> Łagodź syczące „s/ś”</label><details class="help-inline"><summary aria-label="Jak działa łagodzenie syczących głosek?">i</summary><span class="help-copy">Gdy sycząca głoska jest głośna, przycisza tylko wysokie tony na jej czas. Zbyt mocno ustawione może sprawić, że głos będzie matowy.</span></details></div>
+          <div class="slider-row"><div class="top"><span>Czułość na syczące głoski <details class="help-inline"><summary aria-label="Co zmienia czułość na syczące głoski?">i</summary><span class="help-copy">Niższa wartość włącza ściszanie częściej; wyższa tylko przy głośniejszych „s/ś”. Zacznij od −26 dB.</span></details></span><span id="vDeEss">−26 dB</span></div><input type="range" id="sDeEss" min="-40" max="-12" step="1" value="-26" aria-label="Czułość łagodzenia syczących głosek" disabled></div>
+          <p class="control-note">Każdy efekt jest domyślnie wyłączony. Włączaj po jednym i zacznij od łagodnych ustawień.</p>
+        </details>
         <details class="panel settings-disclosure" id="eqSection" aria-labelledby="eqTitle">
           <summary class="panel-head disclosure-summary"><div><h2 class="panel-title" id="eqTitle">Barwa głosu</h2><p class="panel-subtitle">Wybierz gotowy efekt albo ustaw pięć pasm samodzielnie.</p></div></summary>
           <div class="eq-style-row"><label for="eqStyleSelect">Gotowy charakter głosu</label><select id="eqStyleSelect"><option value="natural">Naturalny · bez zmiany barwy</option><option value="warm">Ciepły · pełniejszy dół, łagodniejsza góra</option><option value="broadcast">Radiowy · mocniejszy dół, cofnięty środek</option><option value="bright">Jasny · wyraźniejsze wysokie tony</option><option value="smile">Pełny · podbity dół i góra</option><option value="custom">Własny · ustawię suwaki</option></select></div>
@@ -154,7 +164,7 @@
         </details>
       </aside>
     </div>
-    <footer class="app-footer"><span>MicStudio · prototyp przeglądarkowy · build AT-v5</span><span>Efekty są odsłuchiwane i nagrywane w tej karcie. Przeglądarka nie udostępnia ich jako mikrofonu systemowego.</span></footer>
+    <footer class="app-footer"><span>MicStudio · prototyp przeglądarkowy · build Voice v1</span><span>Efekty są odsłuchiwane i nagrywane w tej karcie. Przeglądarka nie udostępnia ich jako mikrofonu systemowego.</span></footer>
   </main>
 </div>
 
@@ -272,6 +282,36 @@ function bindControls(){
   bindSlider("sCompR","vCompR",v=>v.toFixed(1)+" : 1",v=>{if(nodes.comp)nodes.comp.ratio.value=v;});
   bindSlider("sLim","vLim",v=>v+" dB",v=>{if(nodes.limiter)nodes.limiter.threshold.value=v;});
   bindSlider("sMon","vMon",v=>v+"%",v=>{if(nodes.monitorGain)nodes.monitorGain.gain.value=v/100;});
+  bindSlider("sAutoLevelTarget","vAutoLevelTarget",v=>v+" dB",()=>{});
+  bindSlider("sDePop","vDePop",v=>v+" dB",v=>{if(nodes.dePopComp)nodes.dePopComp.threshold.value=v;});
+  bindSlider("sDeEss","vDeEss",v=>v+" dB",v=>{if(nodes.deEssComp)nodes.deEssComp.threshold.value=v;});
+  $("autoLevelCheck").addEventListener("change",syncCleanupControls);
+  $("dePopCheck").addEventListener("change",syncCleanupControls);
+  $("deEssCheck").addEventListener("change",syncCleanupControls);
+  syncCleanupControls();
+}
+function syncCleanupControls(){
+  $("sAutoLevelTarget").disabled=!$("autoLevelCheck").checked;
+  $("sDePop").disabled=!$("dePopCheck").checked;
+  $("sDeEss").disabled=!$("deEssCheck").checked;
+  updateCleanupRouting();
+}
+function updateCleanupRouting(){
+  if(!nodes.dePopLowGain||!nodes.deEssBypassGain) return;
+  const now=actx.currentTime;
+  const popOn=$("dePopCheck").checked;
+  const essOn=$("deEssCheck").checked;
+  const splitOn=popOn||essOn;
+  const set=(param,value)=>param.setTargetAtTime(value,now,0.015);
+  set(nodes.deEssBypassGain.gain,splitOn?0:1);
+  set(nodes.dePopLowGain.gain,splitOn?1:0);
+  set(nodes.deEssMidGain.gain,splitOn?1:0);
+  set(nodes.deEssHighGain.gain,splitOn?1:0);
+  nodes.dePopComp.ratio.value=popOn?4:1;
+  nodes.deEssComp.ratio.value=essOn?4.5:1;
+  nodes.dePopComp.threshold.value=+$("sDePop").value;
+  nodes.deEssComp.threshold.value=+$("sDeEss").value;
+  if(nodes.autoGain&&!$("autoLevelCheck").checked) nodes.autoGain.gain.setTargetAtTime(1,now,0.2);
 }
 function applyPreset(key){
   currentPreset=key; const p=PRESETS[key];
@@ -297,8 +337,16 @@ function applyPreset(key){
   syncPitchCorrectionUI();
   if(isLive) applyMicConstraints(naturalInput);
 }
-function readState(){return {gain:+$("sGain").value,hpf:+$("sHpf").value,gate:+$("sGate").value,compT:+$("sCompT").value,compR:+$("sCompR").value,lim:+$("sLim").value,mon:+$("sMon").value,eq:EQ_BANDS.map((_,i)=>+$("eq"+i).value)};}
-function writeState(s){$("sGain").value=s.gain;$("sHpf").value=s.hpf??75;$("sGate").value=s.gate;$("sCompT").value=s.compT;$("sCompR").value=s.compR;$("sLim").value=s.lim;$("sMon").value=s.mon;["sGain","sHpf","sGate","sCompT","sCompR","sLim","sMon"].forEach(id=>$(id).dispatchEvent(new Event("input")));s.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});}
+function readState(){return {gain:+$("sGain").value,hpf:+$("sHpf").value,gate:+$("sGate").value,compT:+$("sCompT").value,compR:+$("sCompR").value,lim:+$("sLim").value,mon:+$("sMon").value,autoLevel:$("autoLevelCheck").checked,autoLevelTarget:+$("sAutoLevelTarget").value,dePop:$("dePopCheck").checked,dePopThreshold:+$("sDePop").value,deEss:$("deEssCheck").checked,deEssThreshold:+$("sDeEss").value,eq:EQ_BANDS.map((_,i)=>+$("eq"+i).value)};}
+function writeState(s){
+  $("sGain").value=s.gain;$("sHpf").value=s.hpf??75;$("sGate").value=s.gate;$("sCompT").value=s.compT;$("sCompR").value=s.compR;$("sLim").value=s.lim;$("sMon").value=s.mon;
+  $("autoLevelCheck").checked=!!s.autoLevel;$("sAutoLevelTarget").value=s.autoLevelTarget??-22;
+  $("dePopCheck").checked=!!s.dePop;$("sDePop").value=s.dePopThreshold??-24;
+  $("deEssCheck").checked=!!s.deEss;$("sDeEss").value=s.deEssThreshold??-26;
+  ["sGain","sHpf","sGate","sCompT","sCompR","sLim","sMon","sAutoLevelTarget","sDePop","sDeEss"].forEach(id=>$(id).dispatchEvent(new Event("input")));
+  $("autoLevelCheck").dispatchEvent(new Event("change"));$("dePopCheck").dispatchEvent(new Event("change"));$("deEssCheck").dispatchEvent(new Event("change"));
+  s.eq.forEach((v,i)=>{$("eq"+i).value=v;$("eq"+i).dispatchEvent(new Event("input"));});
+}
 
 /* ============ GRAF AUDIO ============ */
 function buildGraph(mediaStream){
@@ -310,6 +358,19 @@ function buildGraph(mediaStream){
   n.inputGain=actx.createGain();
   n.highpass=actx.createBiquadFilter(); n.highpass.type="highpass"; n.highpass.frequency.value=75; n.highpass.Q.value=0.7;
   n.eq=EQ_BANDS.map(b=>{const f=actx.createBiquadFilter();f.type=b.type;f.frequency.value=b.f;f.Q.value=1;return f;});
+  n.autoGain=actx.createGain();
+  n.autoLevelAnalyser=actx.createAnalyser(); n.autoLevelAnalyser.fftSize=2048;
+  n.autoLevelMute=actx.createGain(); n.autoLevelMute.gain.value=0;
+  const crossover=(type,frequency)=>{const f=actx.createBiquadFilter();f.type=type;f.frequency.value=frequency;f.Q.value=Math.SQRT1_2;return f;};
+  n.dePopLow1=crossover("lowpass",180); n.dePopLow2=crossover("lowpass",180);
+  n.dePopHigh1=crossover("highpass",180); n.dePopHigh2=crossover("highpass",180);
+  n.deEssMid1=crossover("lowpass",5000); n.deEssMid2=crossover("lowpass",5000);
+  n.deEssHigh1=crossover("highpass",5000); n.deEssHigh2=crossover("highpass",5000);
+  n.dePopComp=actx.createDynamicsCompressor(); n.dePopComp.attack.value=0.002; n.dePopComp.release.value=0.09; n.dePopComp.knee.value=6; n.dePopComp.ratio.value=1;
+  n.deEssComp=actx.createDynamicsCompressor(); n.deEssComp.attack.value=0.003; n.deEssComp.release.value=0.075; n.deEssComp.knee.value=5; n.deEssComp.ratio.value=1;
+  n.deEssBypassGain=actx.createGain(); n.dePopLowGain=actx.createGain(); n.deEssMidGain=actx.createGain(); n.deEssHighGain=actx.createGain();
+  n.deEssBypassGain.gain.value=1; n.dePopLowGain.gain.value=0; n.deEssMidGain.gain.value=0; n.deEssHighGain.gain.value=0;
+  n.deEssSum=actx.createGain();
   n.comp=actx.createDynamicsCompressor(); n.comp.attack.value=0.008; n.comp.release.value=0.18; n.comp.knee.value=18;
   n.gateGain=actx.createGain();
   n.limiter=actx.createDynamicsCompressor(); n.limiter.attack.value=0.002; n.limiter.release.value=0.1; n.limiter.ratio.value=20; n.limiter.knee.value=0;
@@ -327,7 +388,14 @@ function buildGraph(mediaStream){
   n.inputGain.connect(n.analyserIn);
   n.inputGain.connect(n.highpass);
   let prev=n.highpass; n.eq.forEach(f=>{prev.connect(f);prev=f;});
-  prev.connect(n.comp); n.comp.connect(n.gateGain); n.gateGain.connect(n.limiter); n.limiter.connect(n.processedGain);
+  prev.connect(n.autoLevelAnalyser); n.autoLevelAnalyser.connect(n.autoLevelMute); n.autoLevelMute.connect(actx.destination);
+  prev.connect(n.autoGain);
+  n.autoGain.connect(n.deEssBypassGain); n.deEssBypassGain.connect(n.deEssSum);
+  n.autoGain.connect(n.dePopLow1); n.dePopLow1.connect(n.dePopLow2); n.dePopLow2.connect(n.dePopComp); n.dePopComp.connect(n.dePopLowGain); n.dePopLowGain.connect(n.deEssSum);
+  n.autoGain.connect(n.dePopHigh1); n.dePopHigh1.connect(n.dePopHigh2);
+  n.dePopHigh2.connect(n.deEssMid1); n.deEssMid1.connect(n.deEssMid2); n.deEssMid2.connect(n.deEssMidGain); n.deEssMidGain.connect(n.deEssSum);
+  n.dePopHigh2.connect(n.deEssHigh1); n.deEssHigh1.connect(n.deEssHigh2); n.deEssHigh2.connect(n.deEssComp); n.deEssComp.connect(n.deEssHighGain); n.deEssHighGain.connect(n.deEssSum);
+  n.deEssSum.connect(n.comp); n.comp.connect(n.gateGain); n.gateGain.connect(n.limiter); n.limiter.connect(n.processedGain);
   n.processedGain.connect(n.masterGain);
   n.inputGain.connect(n.rawGain); n.rawGain.connect(n.masterGain);
   n.masterGain.connect(n.analyserOut);
@@ -336,10 +404,12 @@ function buildGraph(mediaStream){
   n.analyserOut.connect(n.analysisMute); n.analysisMute.connect(actx.destination);
   n.masterGain.connect(n.streamDest);
   n.inputGain.connect(n.rawRecGain); n.rawRecGain.connect(n.rawStreamDest);
-  nodes=n; nodes.source=sourceNode; nodes.preComp=prev;
+  nodes=n; nodes.source=sourceNode; nodes.preComp=n.deEssSum;
+  updateCleanupRouting();
 
-  // bramka szumów — prosta, w pętli
+  // Bramka oraz automatyczne wyrównanie — wolne sterowanie poza callbackiem audio.
   const buf=new Float32Array(n.analyserIn.fftSize);
+  const autoBuf=new Float32Array(n.autoLevelAnalyser.fftSize);
   gateTimer=setInterval(()=>{
     if(!isLive) return;
     n.analyserIn.getFloatTimeDomainData(buf);
@@ -347,6 +417,18 @@ function buildGraph(mediaStream){
     const thr=+$("sGate").value;
     const target=db<thr?0.12:1;
     n.gateGain.gain.setTargetAtTime(target,actx.currentTime,0.03);
+    if($("autoLevelCheck").checked){
+      n.autoLevelAnalyser.getFloatTimeDomainData(autoBuf);
+      const voiceDb=rmsDb(autoBuf);
+      if(voiceDb>=-50&&voiceDb<=-3){
+        const desiredDb=Math.max(-12,Math.min(9,+$("sAutoLevelTarget").value-voiceDb));
+        n.autoGain.gain.setTargetAtTime(dbToLin(desiredDb),actx.currentTime,desiredDb<0?0.28:0.5);
+      }else if(voiceDb<-50){
+        n.autoGain.gain.setTargetAtTime(1,actx.currentTime,0.8);
+      }else{
+        n.autoGain.gain.setTargetAtTime(dbToLin(-12),actx.currentTime,0.2);
+      }
+    }
   },50);
 
   applyPreset(currentPreset);
@@ -756,7 +838,7 @@ $("playTestBtn").onclick=()=>{
 
 /* ============ ZAPIS / RESET ============ */
 $("saveBtn").onclick=()=>{localStorage.setItem("micstudio-custom",JSON.stringify(readState()));toast("💾 Twoje ustawienia zapisane.");};
-$("resetBtn").onclick=()=>{localStorage.removeItem("micstudio-custom");applyPreset("discordStudio");toast("Przywrócono: Studio · czysty sygnał.");};
+$("resetBtn").onclick=()=>{localStorage.removeItem("micstudio-custom");$("autoLevelCheck").checked=false;$("dePopCheck").checked=false;$("deEssCheck").checked=false;["autoLevelCheck","dePopCheck","deEssCheck"].forEach(id=>$(id).dispatchEvent(new Event("change")));$("sAutoLevelTarget").value=-22;$("sDePop").value=-24;$("sDeEss").value=-26;["sAutoLevelTarget","sDePop","sDeEss"].forEach(id=>$(id).dispatchEvent(new Event("input")));applyPreset("discordStudio");toast("Przywrócono czysty sygnał i wyłączono dodatkowe efekty.");};
 
 /* ============ KREATOR (WIZARD) ============ */
 const wizBody=$("wizBody");
