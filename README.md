@@ -4,7 +4,7 @@ Transform your microphone and audio quality into something comparable to studio-
 
 ## Prototyp przeglądarkowy (Faza 1) — gotowy do testów
 
-Interaktywny prototyp w jednym pliku `index.html` (Web Audio API, 100% lokalnie w przeglądarce).
+Interaktywny prototyp (`index.html` + `app.css`) oparty na Web Audio API; całe przetwarzanie działa lokalnie w przeglądarce.
 Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wzmocnienia i bliskiego ustawienia 10–15 cm).
 
 ### Co potrafi
@@ -14,7 +14,8 @@ Zoptymalizowany pod **FIFINE Q6** (dynamiczny mikrofon USB — wymaga dużego wz
 - 🧑‍🏫 AI Coach — podpowiada: za cicho / za głośno / clipping / wysoki szum tła
 - 🔀 Porównanie A/B: surowy vs. przetworzony (na żywo)
 - ⏺️ Nagrywanie obu wersji + odtwarzanie i pobieranie jako WAV (16-bit PCM) lub WebM
-- 🖥️ Przebudowany panel audio: nawigacja i profile po lewej, monitor sygnału w centrum, regulacje w osobnym panelu oraz układ mobilny
+- 🖥️ Panel audio: nawigacja i profile po lewej, monitor sygnału w centrum, regulacje w osobnym panelu oraz układ mobilny
+- 🌈 Włączany gradient RGB inspirowany podświetleniem FIFINE Q6; preferencja zapamiętywana lokalnie
 - 🪄 Kreator ustawień (wizard): test mikrofonu → auto-kalibracja gain → wybór celu → preset
 - 🎧 Tryb demo bez mikrofonu (syntetyczny głos) — do testów interfejsu
 - 💾 Zapisywanie własnych ustawień (localStorage)
