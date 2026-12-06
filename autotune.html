@@ -114,6 +114,8 @@
               <button class="btn btn-danger" id="recBtn" disabled>Nagraj test</button>
               <button class="btn btn-secondary" id="playTestBtn" disabled>Odtwórz</button>
             </div>
+            <div class="setting-help-row"><label class="chk"><input type="checkbox" id="levelMatchCheck" checked> Wyrównaj głośność porównania</label><details class="help-inline"><summary aria-label="Jak działa wyrównanie porównania?">i</summary><span class="help-copy">Przy odtwarzaniu ścisza głośniejszą wersję, żeby porównanie nie faworyzowało jej tylko dlatego, że jest głośniejsza. Nie zmienia nagrań ani sygnału na żywo.</span></details></div>
+            <div class="control-note" id="levelMatchStatus">Wyrównanie dotyczy tylko odsłuchu nagrania. Pliki do pobrania pozostają oryginalne.</div>
             <div class="rec-status" id="recStatus">Nagraj kilka sekund mówienia, aby porównać wersje.</div>
             <div id="recResults"></div>
           </section>
@@ -794,13 +796,45 @@ async function downloadWav(key){
     a.href=url;a.download="micstudio-"+key+".wav";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }catch(e){console.error(e);toast("Nie udało się przygotować WAV. Pobierz wersję WebM.");}
 }
-function showRecordings(){
+let compareGains={proc:1,raw:1},recordingUrls=[];
+let compareRenderId=0;
+async function blobRms(blob){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  try{
+    const decoded=await ctx.decodeAudioData(await blob.arrayBuffer());
+    let sum=0,count=0;
+    for(let ch=0;ch<decoded.numberOfChannels;ch++){
+      const samples=decoded.getChannelData(ch),step=Math.max(1,Math.floor(samples.length/200000));
+      for(let i=0;i<samples.length;i+=step){sum+=samples[i]*samples[i];count++;}
+    }
+    return count?Math.sqrt(sum/count):0;
+  }finally{await ctx.close();}
+}
+async function showRecordings(){
+  const renderId=++compareRenderId;
+  if(recordingUrls.length)recordingUrls.forEach(url=>URL.revokeObjectURL(url));
+  recordingUrls=[];
   const box=$("recResults");box.innerHTML="";
+  const match=$("levelMatchCheck").checked;
+  if(match&&lastBlobs.proc&&lastBlobs.raw){
+    $("levelMatchStatus").textContent="Przygotowuję wyrównany odsłuch…";
+    try{
+      const [procRms,rawRms]=await Promise.all([blobRms(lastBlobs.proc),blobRms(lastBlobs.raw)]);
+      if(renderId!==compareRenderId)return;
+      const quieter=Math.min(procRms,rawRms);
+      compareGains={proc:procRms>0?Math.min(1,quieter/procRms):1,raw:rawRms>0?Math.min(1,quieter/rawRms):1};
+      $("levelMatchStatus").textContent="Wyrównanie dotyczy tylko odsłuchu. Pliki do pobrania pozostają oryginalne.";
+    }catch(e){compareGains={proc:1,raw:1};if(renderId===compareRenderId)$("levelMatchStatus").textContent="Nie udało się zmierzyć głośności; odtwarzam bez wyrównania.";}
+  }else{
+    compareGains={proc:1,raw:1};
+    $("levelMatchStatus").textContent=match?"Do wyrównania potrzebne są oba nagrania.":"Odsłuch bez wyrównania głośności. Pliki pozostają niezmienione.";
+  }
+  if(renderId!==compareRenderId)return;
   [["proc","Przetworzony · MicStudio"],["raw","Surowy · bez obróbki"]].forEach(([key,label])=>{
     const blob=lastBlobs[key];if(!blob)return;
-    const url=URL.createObjectURL(blob),card=document.createElement("div");
+    const url=URL.createObjectURL(blob);recordingUrls.push(url);const card=document.createElement("div");
     const title=document.createElement("b");title.textContent=label;card.appendChild(title);
-    const player=document.createElement("audio");player.controls=true;player.src=url;card.appendChild(player);
+    const player=document.createElement("audio");player.controls=true;player.volume=$("levelMatchCheck").checked?compareGains[key]:1;player.src=url;card.appendChild(player);
     const links=document.createElement("div");links.className="download-row";
     const webm=document.createElement("a");webm.href=url;webm.download="micstudio-"+key+".webm";webm.className="download";webm.textContent="WebM";links.appendChild(webm);
     const wav=document.createElement("button");wav.type="button";wav.className="download wav-download";wav.textContent="Pobierz WAV";wav.onclick=()=>downloadWav(key);links.appendChild(wav);
@@ -835,6 +869,7 @@ $("playTestBtn").onclick=()=>{
   if(!lastBlobs.proc&&!lastBlobs.raw){toast("Najpierw nagraj krótki test.");return;}
   showRecordings();
 };
+$("levelMatchCheck").onchange=()=>{if(lastBlobs.proc||lastBlobs.raw)showRecordings();else $("levelMatchStatus").textContent=$("levelMatchCheck").checked?"Wyrównanie dotyczy tylko odsłuchu nagrania. Pliki do pobrania pozostają oryginalne.":"Odsłuch bez wyrównania głośności. Pliki pozostają niezmienione.";};
 
 /* ============ ZAPIS / RESET ============ */
 $("saveBtn").onclick=()=>{localStorage.setItem("micstudio-custom",JSON.stringify(readState()));toast("💾 Twoje ustawienia zapisane.");};
