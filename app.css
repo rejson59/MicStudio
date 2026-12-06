@@ -333,7 +333,8 @@ body:not(.rgb-mode)::before { animation: none; background-position: 20% 30%, 80%
 .panel { background: linear-gradient(150deg, rgba(21, 28, 44, .82), rgba(13, 20, 33, .78)); border-color: #59627c66; backdrop-filter: blur(22px) saturate(1.18); -webkit-backdrop-filter: blur(22px) saturate(1.18); }
 .preset { background: rgba(15, 21, 34, .66); }
 .preset:hover { background: rgba(28, 34, 53, .78); }
-.preset.active { background: linear-gradient(rgba(31, 28, 59, .9), rgba(31, 28, 59, .9)) padding-box, linear-gradient(110deg, #8d79ff, #55d7e8, #dc72d5) border-box; }
+.preset.active { background: linear-gradient(rgba(31, 28, 59, .9), rgba(31, 28, 59, .9)) padding-box, linear-gradient(110deg, #8d79ff, #55d7e8, #dc72d5) border-box; align-items: flex-start; }
+.preset.active .preset-copy small { display: block; margin-top: 3px; color: #a9b3c8; font-size: 8px; line-height: 1.35; white-space: normal; }
 .side-settings, .side-note, .side-save { border-color: #59617d55; }
 .app-main { backdrop-filter: none; }
 .visualizer { background-color: rgba(8, 13, 23, .6); }
@@ -404,3 +405,36 @@ body:not(.rgb-mode) .theme-toggle { border-color: #303b51; background: #141a27; 
   body.rgb-mode.rgb-motion-optin .preset.active { animation: micstudioSpectrumFlow 9s ease-in-out infinite !important; animation-duration: 9s !important; }
   body.rgb-mode.rgb-motion-optin .levelbar > div { animation: micstudioSpectrumFlow 8s ease-in-out infinite !important; animation-duration: 8s !important; }
 }
+
+/* One compositor-friendly, opaque spectrum layer: no black gaps or per-frame blur/filter repaint. */
+body::before {
+  inset: -25vmax;
+  opacity: 1;
+  filter: none;
+  will-change: transform;
+  backface-visibility: hidden;
+  background:
+    radial-gradient(ellipse 42% 46% at 24% 32%, #9a63ff70 0%, transparent 78%),
+    radial-gradient(ellipse 43% 44% at 76% 68%, #17d9d276 0%, transparent 78%),
+    conic-gradient(from 0deg at 50% 50%, #ff4c72 0deg, #ff873f 42deg, #ffe14d 84deg, #6be56b 130deg, #21d9c0 176deg, #25bafa 220deg, #645eff 266deg, #c554e3 310deg, #ff4c9b 340deg, #ff4c72 360deg);
+  background-size: 150% 150%, 150% 150%, 100% 100%;
+  background-position: 25% 35%, 75% 65%, 50% 50%;
+}
+@keyframes q6AmbientBackground {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.rgb-mode::before { animation: q6AmbientBackground 34s linear infinite; }
+body:not(.rgb-mode)::before { animation: none; transform: none; }
+.rgb-mode .visualizer::before { animation: none; opacity: .3; }
+.rgb-mode .visualizer canvas { animation: none; filter: none; }
+.rgb-mode .theme-swatch, .rgb-mode .brand-mark, .rgb-mode .btn-primary,
+.rgb-mode .preset.active, .rgb-mode .levelbar > div { animation: none; }
+.rgb-mode .brand-mark { background-position: 50% 50%; }
+.rgb-mode .btn-primary { background-position: 50% 50%; }
+.rgb-mode .preset.active { background-position: center, 50% 50%; }
+.rgb-mode .levelbar > div { background-position: 50% 50%; }
+@media (prefers-reduced-motion: reduce) {
+  body.rgb-mode.rgb-motion-optin::before { animation: q6AmbientBackground 34s linear infinite !important; animation-duration: 34s !important; }
+}
+.sidebar, .panel { backdrop-filter: none; -webkit-backdrop-filter: none; }
